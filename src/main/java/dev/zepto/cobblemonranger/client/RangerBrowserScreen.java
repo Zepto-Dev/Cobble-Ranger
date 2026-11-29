@@ -45,8 +45,15 @@ public class RangerBrowserScreen extends Screen {
     private static final int CELL_HEIGHT = 20;
     private static final int TAB_HEIGHT = 16;
     private static final int PAGE_LIST_WIDTH = 124;
+    private static final int PAGE_ROW = 17;
+    /** Scroll bars are drawn 3 px wide but can be grabbed a few pixels either side. */
+    private static final int BAR_WIDTH = 3;
+    private static final int BAR_GRAB = 3;
 
     private enum Tab { BROWSER, GUIDE }
+
+    /** The scroll bar being dragged with the mouse, if any. */
+    private enum Bar { NONE, GRID, PAGES, TEXT }
 
     /** Remembered while the game runs, so the screen reopens where it was left. */
     private static Tab lastTab = Tab.BROWSER;
@@ -62,7 +69,10 @@ public class RangerBrowserScreen extends Screen {
     private final List<Species> allSpecies = new ArrayList<>();
     private List<Species> shown = new ArrayList<>();
     private int left, top, panelWidth, panelHeight;
-    private double browserScroll, guideScroll;
+    private double browserScroll, guideScroll, pageListScroll;
+    private Bar dragging = Bar.NONE;
+    /** Where on the thumb the mouse grabbed it, so the thumb doesn't jump under the cursor. */
+    private double dragOffset;
 
     public RangerBrowserScreen() {
         super(Component.translatable("screen.cobblemonranger.browser"));
@@ -165,6 +175,32 @@ public class RangerBrowserScreen extends Screen {
 
     private int textLeft() {
         return left + 6 + PAGE_LIST_WIDTH + 8;
+    }
+
+    private int pageListBottom() {
+        return top + panelHeight - 6;
+    }
+
+    /** The guide's page list scrolls when there are more pages than fit in the panel. */
+    private int maxPageListScroll() {
+        return Math.max(0, GuidePage.values().length * PAGE_ROW - 2 - (pageListBottom() - contentTop()));
+    }
+
+    private int pageListBarX() {
+        return left + 6 + PAGE_LIST_WIDTH + 3;
+    }
+
+    private int textBarX() {
+        return left + panelWidth - 5;
+    }
+
+    private int gridBarX() {
+        return gridLeft() + columns() * CELL_WIDTH + 1;
+    }
+
+    private int maxGuideScroll() {
+        int textHeight = top + panelHeight - 6 - contentTop();
+        return Math.max(0, pageLines().size() * 10 + 14 + ART_HEIGHT + 6 - textHeight);
     }
 
     private int textWidth() {
@@ -276,7 +312,8 @@ public class RangerBrowserScreen extends Screen {
             }
         }
         graphics.disableScissor();
-        scrollBar(graphics, gridLeft + cols * CELL_WIDTH, gridTop(), gridBottom(), browserScroll, maxBrowserScroll());
+        scrollBar(graphics, gridBarX(), gridTop(), gridBottom(), browserScroll, maxBrowserScroll(),
+                dragging == Bar.GRID || overBar(gridBarX(), gridTop(), gridBottom(), mouseX, mouseY));
         if (shown.isEmpty()) {
             graphics.drawCenteredString(font, Component.translatable("screen.cobblemonranger.browser.empty"),
                     gridLeft + cols * CELL_WIDTH / 2, gridTop() + 30, TEXT_DIM);
@@ -383,11 +420,19 @@ public class RangerBrowserScreen extends Screen {
     }
 
     private void renderGuide(GuiGraphics graphics, int mouseX, int mouseY) {
-        int y = contentTop();
+        pageListScroll = Math.max(0, Math.min(pageListScroll, maxPageListScroll()));
+        int listBottom = pageListBottom();
+        boolean inList = mouseY >= contentTop() && mouseY < listBottom;
+        graphics.enableScissor(left + 6, contentTop(), left + 6 + PAGE_LIST_WIDTH, listBottom);
+        int y = contentTop() - (int) pageListScroll;
         for (GuidePage p : GuidePage.values()) {
+            if (y + PAGE_ROW < contentTop() || y > listBottom) {
+                y += PAGE_ROW;
+                continue;
+            }
             boolean unlocked = ClientBrowserData.isUnlocked(p);
-            boolean hover = unlocked && mouseX >= left + 6 && mouseX < left + 6 + PAGE_LIST_WIDTH && mouseY >= y
-                    && mouseY < y + 16;
+            boolean hover = unlocked && inList && mouseX >= left + 6 && mouseX < left + 6 + PAGE_LIST_WIDTH
+                    && mouseY >= y && mouseY < y + 16;
             graphics.fill(left + 6, y, left + 6 + PAGE_LIST_WIDTH, y + 15,
                     p == page ? ACCENT : hover ? CELL_HOVER : CELL);
             Component title = unlocked ? p.title() : Component.literal("???");
@@ -401,13 +446,16 @@ public class RangerBrowserScreen extends Screen {
                 graphics.drawString(font, badge, left + 6 + PAGE_LIST_WIDTH - 4 - font.width(badge), y + 4, GOLD,
                         false);
             }
-            y += 17;
+            y += PAGE_ROW;
         }
+        graphics.disableScissor();
+        scrollBar(graphics, pageListBarX(), contentTop(), listBottom, pageListScroll, maxPageListScroll(),
+                dragging == Bar.PAGES || overBar(pageListBarX(), contentTop(), listBottom, mouseX, mouseY));
 
         int textTop = contentTop();
         int textBottom = top + panelHeight - 6;
         List<FormattedCharSequence> lines = pageLines();
-        int maxScroll = Math.max(0, lines.size() * 10 + 14 + ART_HEIGHT + 6 - (textBottom - textTop));
+        int maxScroll = maxGuideScroll();
         guideScroll = Math.max(0, Math.min(guideScroll, maxScroll));
         graphics.enableScissor(textLeft(), textTop, textLeft() + textWidth(), textBottom);
         int ty = textTop - (int) guideScroll;
@@ -422,18 +470,32 @@ public class RangerBrowserScreen extends Screen {
             ty += 10;
         }
         graphics.disableScissor();
-        scrollBar(graphics, left + panelWidth - 5, textTop, textBottom, guideScroll, maxScroll);
+        scrollBar(graphics, textBarX(), textTop, textBottom, guideScroll, maxScroll,
+                dragging == Bar.TEXT || overBar(textBarX(), textTop, textBottom, mouseX, mouseY));
     }
 
-    private static void scrollBar(GuiGraphics graphics, int x, int top, int bottom, double scroll, int maxScroll) {
+    private static int thumbSize(int top, int bottom, int maxScroll) {
+        int track = bottom - top;
+        return Math.max(12, track * track / (track + maxScroll));
+    }
+
+    private static int thumbTop(int top, int bottom, double scroll, int maxScroll) {
+        return top + (int) ((bottom - top - thumbSize(top, bottom, maxScroll)) * (scroll / maxScroll));
+    }
+
+    private static void scrollBar(GuiGraphics graphics, int x, int top, int bottom, double scroll, int maxScroll,
+                                  boolean highlight) {
         if (maxScroll <= 0) {
             return;
         }
-        int track = bottom - top;
-        int thumb = Math.max(12, track * track / (track + maxScroll));
-        int y = top + (int) ((track - thumb) * (scroll / maxScroll));
-        graphics.fill(x, top, x + 2, bottom, CELL);
-        graphics.fill(x, y, x + 2, y + thumb, ACCENT);
+        int thumb = thumbSize(top, bottom, maxScroll);
+        int y = thumbTop(top, bottom, scroll, maxScroll);
+        graphics.fill(x, top, x + BAR_WIDTH, bottom, CELL);
+        graphics.fill(x, y, x + BAR_WIDTH, y + thumb, highlight ? 0xFFFFFFFF : ACCENT);
+    }
+
+    private static boolean overBar(int x, int top, int bottom, double mouseX, double mouseY) {
+        return mouseX >= x - BAR_GRAB && mouseX < x + BAR_WIDTH + BAR_GRAB && mouseY >= top && mouseY < bottom;
     }
 
     private List<FormattedCharSequence> pageLines() {
@@ -476,9 +538,108 @@ public class RangerBrowserScreen extends Screen {
 
     // ------------------------------------------------------------------ input
 
+    private int barX(Bar bar) {
+        return switch (bar) {
+            case GRID -> gridBarX();
+            case PAGES -> pageListBarX();
+            default -> textBarX();
+        };
+    }
+
+    private int barTop(Bar bar) {
+        return bar == Bar.GRID ? gridTop() : contentTop();
+    }
+
+    private int barBottom(Bar bar) {
+        return switch (bar) {
+            case GRID -> gridBottom();
+            case PAGES -> pageListBottom();
+            default -> top + panelHeight - 6;
+        };
+    }
+
+    private int maxScroll(Bar bar) {
+        return switch (bar) {
+            case GRID -> maxBrowserScroll();
+            case PAGES -> maxPageListScroll();
+            case TEXT -> maxGuideScroll();
+            default -> 0;
+        };
+    }
+
+    private double scroll(Bar bar) {
+        return switch (bar) {
+            case GRID -> browserScroll;
+            case PAGES -> pageListScroll;
+            default -> guideScroll;
+        };
+    }
+
+    private void setScroll(Bar bar, double value) {
+        double clamped = Math.max(0, Math.min(maxScroll(bar), value));
+        switch (bar) {
+            case GRID -> browserScroll = clamped;
+            case PAGES -> pageListScroll = clamped;
+            case TEXT -> guideScroll = clamped;
+            default -> {
+            }
+        }
+    }
+
+    /** Starts dragging a scroll bar under the mouse. Clicking the track off the thumb jumps the thumb there. */
+    private boolean grabBar(double mouseX, double mouseY) {
+        List<Bar> bars = tab == Tab.BROWSER ? List.of(Bar.GRID) : List.of(Bar.PAGES, Bar.TEXT);
+        for (Bar bar : bars) {
+            int max = maxScroll(bar);
+            if (max <= 0 || !overBar(barX(bar), barTop(bar), barBottom(bar), mouseX, mouseY)) {
+                continue;
+            }
+            int thumb = thumbSize(barTop(bar), barBottom(bar), max);
+            int thumbTop = thumbTop(barTop(bar), barBottom(bar), scroll(bar), max);
+            dragOffset = mouseY >= thumbTop && mouseY < thumbTop + thumb ? mouseY - thumbTop : thumb / 2.0;
+            dragging = bar;
+            dragTo(mouseY);
+            return true;
+        }
+        return false;
+    }
+
+    private void dragTo(double mouseY) {
+        int max = maxScroll(dragging);
+        if (max <= 0) {
+            return;
+        }
+        int top = barTop(dragging);
+        int travel = barBottom(dragging) - top - thumbSize(top, barBottom(dragging), max);
+        if (travel > 0) {
+            setScroll(dragging, (mouseY - dragOffset - top) / travel * max);
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (dragging != Bar.NONE) {
+            dragTo(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (dragging != Bar.NONE && button == 0) {
+            dragging = Bar.NONE;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
+            if (grabBar(mouseX, mouseY)) {
+                return true;
+            }
             if (overRelease(mouseX, mouseY)) {
                 PacketDistributor.sendToServer(ReleaseFriendsPayload.INSTANCE);
                 minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
@@ -489,6 +650,7 @@ public class RangerBrowserScreen extends Screen {
                 int x = tabX(t);
                 if (mouseX >= x && mouseX < x + 74 && mouseY >= top + 4 && mouseY < top + 4 + TAB_HEIGHT) {
                     tab = t;
+                    dragging = Bar.NONE;
                     if (t == Tab.GUIDE) {
                         openPage(page);
                     }
@@ -512,8 +674,8 @@ public class RangerBrowserScreen extends Screen {
                 }
             }
             if (tab == Tab.GUIDE && mouseX >= left + 6 && mouseX < left + 6 + PAGE_LIST_WIDTH) {
-                int index = (int) ((mouseY - contentTop()) / 17);
-                if (mouseY >= contentTop() && index >= 0 && index < GuidePage.values().length) {
+                int index = (int) ((mouseY - contentTop() + pageListScroll) / PAGE_ROW);
+                if (mouseY >= contentTop() && mouseY < pageListBottom() && index >= 0 && index < GuidePage.values().length) {
                     openPage(GuidePage.values()[index]);
                     return true;
                 }
@@ -529,8 +691,10 @@ public class RangerBrowserScreen extends Screen {
                 return true;
             }
             browserScroll = Math.max(0, Math.min(maxBrowserScroll(), browserScroll - scrollY * CELL_HEIGHT));
+        } else if (mouseX < pageListBarX() + BAR_WIDTH + BAR_GRAB) {
+            setScroll(Bar.PAGES, pageListScroll - scrollY * PAGE_ROW);
         } else {
-            guideScroll = Math.max(0, guideScroll - scrollY * 20);
+            setScroll(Bar.TEXT, guideScroll - scrollY * 20);
         }
         return true;
     }

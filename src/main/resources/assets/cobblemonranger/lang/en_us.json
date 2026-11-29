@@ -334,6 +334,8 @@
   "gui.cobblemonranger.hq.next_mission": "Rangers will have a new mission for you in about %s minutes.",
   "gui.cobblemonranger.hq.mission_ready": "Use your styler on a Ranger villager to ask for a mission.",
   "info.cobblemonranger.hq_upgrades": "Upgrade modules are installed into a styler at a Ranger HQ Terminal. Energy modules also need a redstone block, Line modules a string and Power modules an amethyst shard. The terminal can also fully charge your styler every few minutes and shows your current mission.",
+  "jei.cobblemonranger.styler_upgrade": "Ranger HQ Terminal",
+  "jei.cobblemonranger.styler_upgrade.note": "+1 level (max Lv. %s)",
   "cobblemonranger.configuration.title": "Cobblemon Ranger",
   "cobblemonranger.configuration.section.cobblemonranger.client.toml": "Client settings",
   "cobblemonranger.configuration.section.cobblemonranger.client.toml.title": "Client settings",
