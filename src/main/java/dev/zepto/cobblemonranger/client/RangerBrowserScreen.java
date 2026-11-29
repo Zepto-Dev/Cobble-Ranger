@@ -38,9 +38,10 @@ public class RangerBrowserScreen extends Screen {
     private static final int TEXT_DIM = RangerStyle.TEXT_DIM;
     private static final int GOLD = RangerStyle.GOLD;
     private static final int DETAIL_WIDTH = 124;
-    /** Guide page illustrations, drawn by tools/guide_art.py. */
+    /** Guide page illustrations, drawn by tools/guide_art.py: 96x56 GUI pixels, textures ART_SCALE times larger. */
     private static final int ART_WIDTH = 96;
     private static final int ART_HEIGHT = 56;
+    private static final int ART_SCALE = 2;
     private static final int CELL_WIDTH = 82;
     private static final int CELL_HEIGHT = 20;
     private static final int TAB_HEIGHT = 16;
@@ -415,7 +416,8 @@ public class RangerBrowserScreen extends Screen {
         ty += 14;
         ResourceLocation art = ResourceLocation.fromNamespaceAndPath(CobblemonRanger.MOD_ID,
                 "textures/gui/guide/" + page.id() + ".png");
-        graphics.blit(art, textLeft(), ty, 0, 0, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT);
+        graphics.blit(art, textLeft(), ty, ART_WIDTH, ART_HEIGHT, 0, 0, ART_WIDTH * ART_SCALE,
+                ART_HEIGHT * ART_SCALE, ART_WIDTH * ART_SCALE, ART_HEIGHT * ART_SCALE);
         ty += ART_HEIGHT + 6;
         for (FormattedCharSequence line : lines) {
             graphics.drawString(font, line, textLeft(), ty, 0xFFE0E6EB, false);
