@@ -175,6 +175,7 @@
   "message.cobblemonranger.field_move_nothing_freeze": "There's no open water or lava here to freeze.",
   "message.cobblemonranger.field_move_nothing_rock_smash": "There's nothing here to smash.",
   "message.cobblemonranger.field_move_nothing_decompose": "There are no dropped bones, rotten flesh or plant scraps nearby.",
+  "message.cobblemonranger.field_move_decompose_more": "That's not enough to make bone meal yet. Drop a few more scraps.",
   "message.cobblemonranger.field_move_nothing_dig": "There's nothing here to dig.",
   "message.cobblemonranger.field_move_nothing_tailwind": "Tailwind is still at your back.",
   "message.cobblemonranger.field_move_nothing_telekinesis": "That can't be moved from here.",
