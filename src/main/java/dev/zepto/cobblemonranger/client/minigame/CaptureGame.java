@@ -767,6 +767,11 @@ public final class CaptureGame {
         return bossKind > 0;
     }
 
+    /** True for legendary and mythical bosses (not Alphas). */
+    public boolean isLegendary() {
+        return bossKind == 2;
+    }
+
     /** Right after a new stage starts, loops don't count. */
     public boolean isShielded() {
         return shieldTimer > 0;

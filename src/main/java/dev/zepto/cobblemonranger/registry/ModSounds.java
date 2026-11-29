@@ -13,6 +13,8 @@ public final class ModSounds {
 
     /** Looping theme of the capture minigame (made by tools/music.py). */
     public static final DeferredHolder<SoundEvent, SoundEvent> CAPTURE_MUSIC = register("music.capture");
+    /** Looping theme that replaces the capture theme when capturing a legendary or mythical Pokémon. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEGENDARY_CAPTURE_MUSIC = register("music.capture_legendary");
     /** Short jingle when a capture succeeds. */
     public static final DeferredHolder<SoundEvent, SoundEvent> VICTORY_MUSIC = register("music.victory");
 

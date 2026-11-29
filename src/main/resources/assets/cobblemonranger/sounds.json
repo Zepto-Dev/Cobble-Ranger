@@ -2,6 +2,9 @@
   "music.capture": {
     "sounds": [{"name": "cobblemonranger:music/capture", "stream": true, "volume": 0.7}]
   },
+  "music.capture_legendary": {
+    "sounds": [{"name": "cobblemonranger:music/capture_legendary", "stream": true, "volume": 0.7}]
+  },
   "music.victory": {
     "sounds": [{"name": "cobblemonranger:music/victory", "stream": true, "volume": 0.7}]
   }

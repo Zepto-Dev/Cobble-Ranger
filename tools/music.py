@@ -5,6 +5,7 @@ Everything here is original: the melodies are written out below and the instrume
 
     python3 tools/music.py                 # writes the chosen tracks into the mod's assets as .ogg
     python3 tools/music.py previews DIR    # renders every option (loops played twice) as .ogg/.mp3 into DIR
+    python3 tools/music.py legendary DIR   # renders only the legendary capture options
 
 Needs numpy and ffmpeg (with libvorbis). Run from the repository root.
 """
@@ -697,6 +698,7 @@ def victory_f():
 NB_BPM = 150
 NB_RANGES = {  # lowest midi note of each instrument's 2-octave range (F#3 = 54 for harp)
     "harp": 54, "pling": 54, "bass": 30, "bell": 78, "flute": 66, "xylo": 78, "chime": 78, "bit": 54, "guitar": 42,
+    "didgeridoo": 30, "iron": 54,
 }
 
 
@@ -741,6 +743,16 @@ def nb_voice(inst, f):
         t = np.arange(int(0.7 * SR)) / SR
         sig = sum(np.sin(2 * np.pi * f * k * t) / k * np.exp(-t * (4 + 3 * k)) for k in range(1, 6))
         return sig * 0.5
+    if inst == "didgeridoo":  # low buzzing drone with a slow wah
+        t = np.arange(int(1.2 * SR)) / SR
+        sig = sum(np.sin(2 * np.pi * f * k * t) / k ** 0.8 for k in range(1, 9))
+        wah = 0.6 + 0.4 * np.sin(2 * np.pi * 2.2 * t)
+        sig = lowpass(sig * wah, 900)
+        return sig * np.clip(t / 0.04, 0, 1) * np.exp(-t * 1.6) * 0.35
+    if inst == "iron":  # iron xylophone: hard metallic tick with a short ring
+        t = np.arange(int(0.45 * SR)) / SR
+        mod = 2.4 * np.exp(-t * 18) * np.sin(2 * np.pi * f * 4.0 * t)
+        return np.sin(2 * np.pi * f * t + mod) * np.exp(-t * 9) * np.clip(t / 0.001, 0, 1) * 0.45
     raise ValueError(inst)
 
 
@@ -860,14 +872,139 @@ def noteblock_victory(key):
     return nb.mixdown({"pling": 0.6, "bell": 0.35, "harp": 0.35, "bass": 0.5, "xylo": 0.4, "chime": 0.4,
                        "drums": 0.5}, loop=False)
 
+
+# ---- Legendary captures (2026-11-29): note block themes kept apart from the normal capture loop, so a legendary
+# feels like a different fight. Same note block rules as round 3 (150 bpm, 16th = one redstone tick, folded ranges).
+
+LA_LEAD = (
+        "D5:2 A5:2 | G5:1 F5:1 E5:1 F5:1 | D5:2 Bb5:2 | A5:1 G5:1 F5:1 D5:1 |"
+        "G5:1.5 A5:0.5 Bb5:1 D6:1 | C6:1 Bb5:1 A5:1 G5:1 | A5:2 C#6:1 E6:1 | E6:2 C#6:1 A5:1 |"
+        "D6:2 A5:2 | F6:1.5 E6:0.5 D6:1 A5:1 | C6:2 F5:1 A5:1 | C6:1 D6:1 E6:1 F6:1 |"
+        "G6:2 F6:1 D6:1 | E6:1.5 C6:0.5 G5:1 E6:1 | C#6:1 E6:1 A6:1 G6:1 | E6:1 C#6:1 A5:1 E5:1")
+LA_CHORDS = ("D:min D:min Bb:maj Bb:maj G:min G:min A:maj A:maj "
+             "D:min D:min F:maj F:maj Bb:maj C:maj A:maj A:maj")
+
+LB_LEAD = (
+        "E5:0.5 F5:0.5 G5:0.5 B5:0.5 E6:1 D6:0.5 B5:0.5 | C6:1.5 A5:0.5 F5:2 |"
+        "E5:0.5 G5:0.5 B5:0.5 E6:0.5 G6:1 F6:0.5 E6:0.5 | F6:1 E6:0.5 C6:0.5 A5:2 |"
+        "G5:1 C6:1 E6:1.5 D6:0.5 | D6:1 A5:1 F#5:1 A5:1 | B5:2 G5:1 E5:1 | E6:1.5 D6:0.5 B5:1 G5:1 |"
+        "A5:0.5 C6:0.5 E6:1 A6:1 G6:0.5 F6:0.5 | F#6:1.5 D#6:0.5 B5:2 | G6:1 F#6:0.5 E6:0.5 B5:1 E6:1 |"
+        "E6:1.5 G6:0.5 C6:2 | A5:0.5 B5:0.5 C6:0.5 E6:0.5 A6:2 | G6:1 F6:1 E6:1 C6:1 |"
+        "D#6:1 F#6:1 B6:2 | A6:1 F#6:1 D#6:1 B5:1")
+LB_CHORDS = ("E:min F:maj E:min F:maj C:maj D:maj E:min E:min "
+             "A:min B:maj E:min C:maj A:min F:maj B:maj B:maj")
+
+LC_LEAD = (
+        "E5:1 A5:1 B5:1 C6:1 | B5:2 E5:2 | F5:1 A5:1 C6:1 E6:1 | D6:2 C6:1 A5:1 |"
+        "D5:1 F5:1 A5:1 D6:1 | C6:1 B5:1 G#5:2 | A5:3 E6:1 | C6:1 B5:1 A5:2 |"
+        "A5:1 C6:1 F6:2 | F6:1 Ab5:1 Db6:2 | E6:1 C6:1 A5:2 | B5:1 C6:1 D6:1 E6:1 |"
+        "F6:2 E6:1 D6:1 | D6:1 F6:1 Bb5:2 | G#5:1 B5:1 E6:1 G#6:1 | B6:2 G#6:1 E6:1")
+LC_CHORDS = ("A:min A:min F:maj F:maj D:min E:maj A:min A:min "
+             "F:maj Db:maj A:min A:min D:min Bb:maj E:maj E:maj")
+
+
+def each_chord(chords):
+    for bi, bar in enumerate(chords):
+        per = 4 / len(bar)
+        for ci, (root, q) in enumerate(bar):
+            yield bi * 4 + ci * per, per, root, q
+
+
+def capture_la():
+    """'Ancient Guardian': D minor. A slow, heavy melody over a didgeridoo drone, a ticking iron-xylophone
+    ostinato and booming half-time drums, like waking something very old."""
+    nb = NoteBlocks(16)
+    lead = parse(LA_LEAD)
+    nb.line("flute", lead, repeat_long=True)
+    nb.line("bell", lead, gain=0.4)
+    for beat0, per, root, q in each_chord(chord_list(LA_CHORDS)):
+        t = chord_tones(root + "4", q)
+        figure = (t[0], t[2], t[1] + 12, t[2], t[0] + 12, t[2], t[1] + 12, t[2])
+        for k in range(int(per / 0.25)):
+            nb.hit("iron", figure[k % len(figure)], beat0 + k * 0.25, 0.7 if k % 4 == 0 else 0.45)
+        for k in range(int(per)):
+            nb.hit("didgeridoo", midi(root + "2"), beat0 + k, 0.8 if k % 2 == 0 else 0.5)
+            nb.hit("harp", t[k % 3], beat0 + k + 0.5, 0.5)
+        nb.hit("bass", midi(root + "2"), beat0, 1.0)
+        nb.hit("bass", midi(root + "2"), beat0 + 2.5, 0.8)
+    for bar in range(16):
+        if bar % 4 == 3:  # rolling fill into the next phrase
+            nb.beat("k.......k.k.kkkk+....s.......ssss", 1, step=0.25, start_bar=bar)
+        else:
+            nb.beat("k.......k.k.....+........s.......+..h...h...h...h.", 1, step=0.25, start_bar=bar)
+    for bar in (0, 8):
+        nb.hit("chime", midi("D6"), bar * 4, 0.7)
+    return nb.mixdown({"flute": 0.6, "bell": 0.35, "iron": 0.32, "didgeridoo": 0.5, "harp": 0.25, "bass": 0.55,
+                       "chime": 0.4, "drums": 0.6})
+
+
+def capture_lb():
+    """'Tempest Sovereign': E minor with a Phrygian F. Fast and relentless: pling and bell lead in octaves, a
+    galloping bass, sixteenth harp arpeggios and double-time drums. The most intense of the three."""
+    nb = NoteBlocks(16)
+    lead = parse(LB_LEAD)
+    nb.line("pling", lead, repeat_long=True)
+    nb.line("bell", lead, gain=0.45)
+    nb.line("bit", lead, gain=0.25, transpose=-12)
+    for beat0, per, root, q in each_chord(chord_list(LB_CHORDS)):
+        t = chord_tones(root + "4", q)
+        arp = (t[0], t[1], t[2], t[0] + 12)
+        for k in range(int(per / 0.25)):
+            nb.hit("harp", arp[k % 4] if (k // 4) % 2 == 0 else arp[3 - k % 4], beat0 + k * 0.25, 0.55)
+        r = midi(root + "2")
+        for k, (off, m) in enumerate(((0, 0), (0.5, 0), (0.75, 0), (1, 12), (1.5, 0), (1.75, 0), (2, 7), (2.5, 0),
+                                      (2.75, 0), (3, 12), (3.5, 7))):
+            if off < per:
+                nb.hit("bass", r + m, beat0 + off, 1.0 if off == int(off) else 0.7)
+    for bar in range(16):
+        if bar % 8 == 7:
+            nb.beat("k.k.s.k.k.s.ssss+h.h.h.h.h.h....", 1, step=0.25, start_bar=bar)
+        else:
+            nb.beat("k.k.s.k.k.k.s.k.+hhhhhhhhhhhhhhhh", 1, step=0.25, start_bar=bar)
+    for bar in (0, 4, 8, 12):
+        nb.hit("chime", midi("E6"), bar * 4, 0.6)
+        nb.hit("didgeridoo", midi("E2"), bar * 4, 0.7)
+    return nb.mixdown({"pling": 0.55, "bell": 0.35, "bit": 0.2, "harp": 0.3, "bass": 0.55, "chime": 0.35,
+                       "didgeridoo": 0.35, "drums": 0.55})
+
+
+def capture_lc():
+    """'Celestial Rift': A minor with strange chord shifts (F to Db, Dm to Bb). Chime and bell melody floating over
+    shimmering sixteenth bells and harp, a low drone and a steady pulse: mysterious and otherworldly."""
+    nb = NoteBlocks(16)
+    lead = parse(LC_LEAD)
+    nb.line("chime", lead, gain=0.9, repeat_long=True)
+    nb.line("pling", lead, gain=0.5)
+    for beat0, per, root, q in each_chord(chord_list(LC_CHORDS)):
+        t = chord_tones(root + "4", q)
+        sparkle = (t[0] + 12, t[2] + 12, t[1] + 12, t[2] + 12, t[1] + 24, t[2] + 12, t[1] + 12, t[2] + 12)
+        for k in range(int(per / 0.25)):
+            nb.hit("bell", sparkle[k % 8], beat0 + k * 0.25, 0.3 if k % 2 else 0.45)
+        for k in range(int(per / 0.5)):
+            nb.hit("harp", (t[0], t[2], t[1] + 12, t[2])[k % 4], beat0 + k * 0.5, 0.55)
+        nb.hit("didgeridoo", midi(root + "2"), beat0, 0.9)
+        nb.hit("didgeridoo", midi(root + "2"), beat0 + 2, 0.6)
+        for k in range(int(per)):
+            nb.hit("bass", midi(root + "2") + (7 if k % 2 else 0), beat0 + k, 0.9)
+    for bar in range(16):
+        if bar % 8 == 7:
+            nb.beat("k...k...k.k.kkkk+....s.......s.s", 1, step=0.25, start_bar=bar)
+        else:
+            nb.beat("k.....k.k.......+....s.......s..+..h...h...h...h.", 1, step=0.25, start_bar=bar)
+    return nb.mixdown({"chime": 0.55, "pling": 0.35, "bell": 0.22, "harp": 0.3, "didgeridoo": 0.45, "bass": 0.5,
+                       "drums": 0.5})
+
+
 CAPTURE = {"A": capture_a, "B": capture_b, "C": capture_c, "D": capture_d, "E": capture_e, "F": capture_f,
            "ND": capture_nd, "NE": capture_ne, "NF": capture_nf}
+LEGENDARY = {"LA": capture_la, "LB": capture_lb, "LC": capture_lc}
 VICTORY = {"A": victory_a, "B": victory_b, "C": victory_c, "D": victory_d, "E": victory_e, "F": victory_f,
            "ND": lambda: noteblock_victory("D"), "NE": lambda: noteblock_victory("E"),
            "NF": lambda: noteblock_victory("F")}
 # The options Dylan picked; these are what the mod ships.
 CHOSEN_CAPTURE = "ND"
 CHOSEN_VICTORY = "ND"
+CHOSEN_LEGENDARY = "LA"
 
 
 # ---------------------------------------------------------------- output
@@ -889,9 +1026,18 @@ def main():
             write(f"{out}/capture-{key}.mp3", twice, fmt="mp3")
         for key, fn in VICTORY.items():
             write(f"{out}/victory-{key}.mp3", fn(), fmt="mp3")
+        for key, fn in LEGENDARY.items():
+            loop = fn()
+            write(f"{out}/legendary-{key}.mp3", np.concatenate([loop, loop], axis=1), fmt="mp3")
+        return
+    if len(sys.argv) > 2 and sys.argv[1] == "legendary":  # only the legendary options, for quick listening
+        for key, fn in LEGENDARY.items():
+            loop = fn()
+            write(f"{sys.argv[2]}/legendary-{key}.mp3", np.concatenate([loop, loop], axis=1), fmt="mp3")
         return
     write(f"{SOUNDS}/capture.ogg", CAPTURE[CHOSEN_CAPTURE](), quality=4)
     write(f"{SOUNDS}/victory.ogg", VICTORY[CHOSEN_VICTORY](), quality=5)
+    write(f"{SOUNDS}/capture_legendary.ogg", LEGENDARY[CHOSEN_LEGENDARY](), quality=4)
 
 
 if __name__ == "__main__":

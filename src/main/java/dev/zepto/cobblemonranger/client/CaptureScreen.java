@@ -120,7 +120,7 @@ public class CaptureScreen extends Screen implements CaptureGame.Listener {
         playSound(SoundEvents.BEACON_ACTIVATE, 1.8f);
         if (!musicStarted) {
             musicStarted = true;
-            CaptureMusic.start(game.isBoss());
+            CaptureMusic.start(game.isBoss(), game.isLegendary());
         }
     }
 
