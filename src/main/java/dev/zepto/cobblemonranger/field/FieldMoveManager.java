@@ -55,7 +55,8 @@ import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.ComposterBlock;
+import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -810,49 +811,83 @@ public final class FieldMoveManager {
 
     // Poison ---------------------------------------------------------------
 
-    /** Dropped rotten flesh, bones and compostable plant scraps nearby turn into bone meal. */
+    /**
+     * Dropped bones, rotten flesh and compostable plant scraps nearby turn into bone meal. Only as many items are used
+     * as make whole bone meal (the last one rounds up), so nothing is ever used up for nothing: whatever is left over
+     * stays on the ground for next time.
+     */
     private static int decompose(ServerLevel level, ServerPlayer player) {
-        double meal = 0;
-        int used = 0;
-        Vec3 sum = Vec3.ZERO;
+        List<ItemEntity> items = new ArrayList<>();
+        double total = 0;
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(6))) {
-            ItemStack stack = item.getItem();
-            double each;
-            if (stack.is(Items.BONE)) {
-                each = 3; // the same as crafting
-            } else if (stack.is(Items.ROTTEN_FLESH)) {
-                each = 0.5;
-            } else {
-                float chance = ComposterBlock.COMPOSTABLES.getFloat(stack.getItem());
-                if (chance <= 0) {
-                    continue;
-                }
-                each = chance / 7.0; // a composter needs 7 layers on average chances
+            double each = decomposeValue(item.getItem());
+            if (each > 0 && item.isAlive()) {
+                items.add(item);
+                total += each * item.getItem().getCount();
             }
-            meal += each * stack.getCount();
-            used += stack.getCount();
-            sum = sum.add(item.position());
-            level.sendParticles(FieldMoveParticles.decompose(), item.getX(), item.getY() + 0.3, item.getZ(),
-                    6, 0.2, 0.2, 0.2, 0.01);
-            item.discard();
         }
-        if (used == 0) {
+        if (items.isEmpty()) {
             return 0;
         }
-        int whole = (int) meal;
-        if (level.getRandom().nextDouble() < meal - whole) {
-            whole++;
+        int target = (int) Math.floor(total + 1e-6);
+        if (target < 1) {
+            player.displayClientMessage(Component.translatable("message.cobblemonranger.field_move_decompose_more"),
+                    true);
+            return -1;
         }
-        Vec3 at = sum.scale(1.0 / Math.max(1, used));
-        while (whole > 0) {
-            int n = Math.min(64, whole);
-            whole -= n;
+        // Richest items first (bones), so scraps are what stays behind.
+        items.sort((a, b) -> Double.compare(decomposeValue(b.getItem()), decomposeValue(a.getItem())));
+        double consumed = 0;
+        int used = 0;
+        Vec3 sum = Vec3.ZERO;
+        for (ItemEntity item : items) {
+            if (consumed + 1e-6 >= target) {
+                break;
+            }
+            ItemStack stack = item.getItem().copy();
+            double each = decomposeValue(stack);
+            int take = Math.min(stack.getCount(), (int) Math.ceil((target - consumed) / each - 1e-6));
+            consumed += each * take;
+            used += take;
+            sum = sum.add(item.position().scale(take));
+            stack.shrink(take);
+            level.sendParticles(FieldMoveParticles.decompose(), item.getX(), item.getY() + 0.3, item.getZ(),
+                    6, 0.2, 0.2, 0.2, 0.01);
+            if (stack.isEmpty()) {
+                item.discard();
+            } else {
+                item.setItem(stack);
+            }
+        }
+        int meal = (int) Math.ceil(consumed - 1e-6);
+        Vec3 at = sum.scale(1.0 / used);
+        while (meal > 0) {
+            int n = Math.min(64, meal);
+            meal -= n;
             ItemEntity out = new ItemEntity(level, at.x, at.y + 0.2, at.z, new ItemStack(Items.BONE_MEAL, n));
             out.setDefaultPickUpDelay();
             level.addFreshEntity(out);
         }
         sound(level, BlockPos.containing(at), SoundEvents.COMPOSTER_READY, 1f);
         return used;
+    }
+
+    /** How much bone meal one of this item is worth to Decompose, or 0 if it can't be decomposed. */
+    static double decomposeValue(ItemStack stack) {
+        if (stack.isEmpty() || stack.is(Items.BONE_MEAL)) {
+            return 0;
+        }
+        if (stack.is(Items.BONE)) {
+            return 3; // the same as crafting
+        }
+        if (stack.is(Items.ROTTEN_FLESH)) {
+            return 0.5;
+        }
+        // NeoForge keeps compost chances in a data map, so modded plants count too.
+        Compostable compostable = stack.getItemHolder().getData(NeoForgeDataMaps.COMPOSTABLES);
+        float chance = compostable != null ? compostable.chance() : 0;
+        // Half the composter chance: seeds (30%) take 7 to a bone meal, a pumpkin (65%) about 3, cake 2.
+        return chance > 0 ? chance / 2.0 : 0;
     }
 
     // Ground ---------------------------------------------------------------
