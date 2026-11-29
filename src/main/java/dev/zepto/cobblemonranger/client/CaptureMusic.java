@@ -25,21 +25,24 @@ public final class CaptureMusic {
 
     /** Starts the capture theme. Returns false when music is turned off in the client config. */
     public static boolean start() {
-        return start(false);
+        return start(false, false);
     }
 
     /**
-     * Starts the capture theme; a boss capture plays it a little faster and higher, which lifts it into a more urgent
-     * key. Returns false when music is turned off in the client config.
+     * Starts the capture theme. A legendary or mythical capture gets its own theme; an Alpha plays the normal theme a
+     * little faster and higher, which lifts it into a more urgent key. Returns false when music is turned off in the
+     * client config.
      */
-    public static boolean start(boolean boss) {
+    public static boolean start(boolean boss, boolean legendary) {
         stop(0.2f);
         if (!RangerClientConfig.musicEnabled()) {
             return false;
         }
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.getMusicManager().stopPlaying();
-        loop = new Loop(ModSounds.CAPTURE_MUSIC.get(), RangerClientConfig.musicVolume(), boss ? 1.12f : 1f);
+        loop = legendary
+                ? new Loop(ModSounds.LEGENDARY_CAPTURE_MUSIC.get(), RangerClientConfig.musicVolume(), 1f)
+                : new Loop(ModSounds.CAPTURE_MUSIC.get(), RangerClientConfig.musicVolume(), boss ? 1.12f : 1f);
         minecraft.getSoundManager().play(loop);
         return true;
     }
