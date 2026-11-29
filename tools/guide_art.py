@@ -1,355 +1,515 @@
-"""Draws the Ranger Guide's page illustrations (96x56 pixel art, one per page) in the Browser's navy and light blue.
+"""Draws the Ranger Guide's page illustrations in Minecraft's own pixel style, at 2x (192x112 texels shown in a
+96x56 GUI-pixel space).
 
-Run from the repository root: python3 tools/guide_art.py
-Output: src/main/resources/assets/cobblemonranger/textures/gui/guide/<page>.png
+Game things are not redrawn: they are rendered from the real assets, as they appear in game. Pokémon are shown
+as Cobblemon's Substitute (its .geo.json model and texture), the player as Steve, the Ranger villager from the
+vanilla villager model with the mod's profession texture, blocks as the inventory draws them, items as flat
+16x16 sprites with their real tints and durability bar, and text in Minecraft's font.
+
+Needs the Minecraft 1.21.1 client jar and the Cobblemon jar (for vanilla and Cobblemon textures and models):
+  python3 tools/guide_art.py --jars client-1.21.1.jar,Cobblemon-neoforge-1.8.4+1.21.1.jar
+  python3 tools/guide_art.py --jars ... previews DIR    (also writes a 4x zoomed sheet to DIR)
+Run from the repository root. Output: src/main/resources/assets/cobblemonranger/textures/gui/guide/<page>.png.
+The client jar's URL is in Mojang's version manifest; Cobblemon is on Modrinth. Neither is committed.
 """
+import argparse
 import math
 import os
+import random
 
+import numpy as np
 from PIL import Image, ImageDraw
 
+from mc_render import Assets, bedrock_cubes, block_cubes, gui_block, java_player, java_villager, render, tinted
+
 OUT = "src/main/resources/assets/cobblemonranger/textures/gui/guide"
-W, H = 96, 56
+W, H = 192, 112  # texels; 2 per GUI pixel
+
+MC = "assets/minecraft/textures/"
+MOD = "assets/cobblemonranger/textures/"
+COB = "assets/cobblemon/"
 
 
-def rgb(value):
-    return ((value >> 16) & 255, (value >> 8) & 255, value & 255, 255)
+def rgb(v, a=255):
+    return ((v >> 16) & 255, (v >> 8) & 255, v & 255, a)
 
 
+# The Browser's own colours (client/RangerStyle) and Minecraft's.
 NAVY, CELL, CELL_HI, INSET = rgb(0x101820), rgb(0x1C2A36), rgb(0x29404F), rgb(0x0B1118)
-ACCENT, ACCENT_LIGHT, ACCENT_DARK = rgb(0x5BC0EB), rgb(0xA8F0FF), rgb(0x2F7FA3)
-GOLD, GOLD_DARK = rgb(0xFFC94A), rgb(0xC98A1E)
-WHITE, DIM = rgb(0xE0E6EB), rgb(0x6A7C8C)
-RED, RED_LIGHT, RED_DARK = rgb(0xE03A30), rgb(0xFF6B57), rgb(0x9E2A2F)
-GRASS, GRASS_LIGHT, GRASS_DARK = rgb(0x4F9A3A), rgb(0x7CC45A), rgb(0x356B2A)
-OUTLINE = rgb(0x1A1C2C)
-FIRE, FIRE_LIGHT = rgb(0xF08030), rgb(0xFFD23F)
-PINK = rgb(0xFF7FA8)
-STONE, STONE_LIGHT, STONE_DARK = rgb(0x8C8C94), rgb(0xB4B4BC), rgb(0x5A5A66)
-LEAF, LEAF_DARK = rgb(0x3E8E3A), rgb(0x2A5E28)
+ACCENT, ACCENT_LIGHT, GOLD = rgb(0x5BC0EB), rgb(0xA8F0FF), rgb(0xFFD23F)
+WHITE, DIM, BLACK = rgb(0xFFFFFF), rgb(0x8090A0), rgb(0x000000)
+SKY, SKY_LOW = rgb(0x78A7FF), rgb(0xA9C8FF)
+NIGHT, NIGHT_LOW = rgb(0x0A0F24), rgb(0x18244A)
+GRASS_TINT = rgb(0x91BD59)   # plains grass colour
+FOLIAGE_TINT = rgb(0x77AB2F)  # plains foliage colour
+RED_DYE = rgb(0xB02E26)      # DyeColor.RED texture diffuse colour, the red styler's tint
+SLOT_DARK, SLOT_FILL, SLOT_LIGHT, GUI_BG = rgb(0x373737), rgb(0x8B8B8B), rgb(0xFFFFFF), rgb(0xC6C6C6)
 
 
-def canvas(bg=CELL):
-    img = Image.new("RGBA", (W, H), bg)
-    return img, ImageDraw.Draw(img)
+class Art:
+    def __init__(self, assets):
+        self.a = assets
+        self._font = None
+        self._sub = None
+
+    # -- assets
+    def tex(self, path):
+        return self.a.texture(path)
+
+    def substitute(self, scale, yaw=25, pitch=12, silhouette=None, alpha=False):
+        """Cobblemon's Substitute in its idle pose, rendered from the real model."""
+        if self._sub is None:
+            geo = self.a.json(COB + "bedrock/generic/models/substitute.geo.json")
+            anim = self.a.json(COB + "bedrock/generic/animations/substitute.animation.json")
+            pose = {k: v["rotation"] for k, v in
+                    anim["animations"]["animation.substitute.ground_idle"]["bones"].items() if "rotation" in v}
+            self._sub = bedrock_cubes(geo, pose, ("ditto", "blink", "mouth_open", "locator"))
+        tex = self.tex(COB + "textures/pokemon/substitute.png")
+        if alpha:
+            tex.alpha_composite(self.tex(COB + "textures/pokemon/substitute_alpha.png").resize(tex.size))
+        img = render(self._sub, tex, scale, yaw=yaw, pitch=pitch)
+        if silhouette:
+            mask = img.getchannel("A")
+            img = Image.new("RGBA", img.size, silhouette)
+            img.putalpha(mask)
+        return img
+
+    def villager(self, scale, yaw=20):
+        cubes, tex = java_villager([self.tex(MC + "entity/villager/villager.png"),
+                                    self.tex(MC + "entity/villager/type/plains.png"),
+                                    self.tex(MOD + "entity/villager/profession/ranger.png")])
+        return render(cubes, tex, scale, yaw=yaw, pitch=6)
+
+    def steve(self, scale, yaw=-25):
+        skin = self.tex(MC + "entity/player/wide/steve.png")
+        return render(java_player(skin, (-0.5, 0.15, 0)), skin, scale, yaw=yaw, pitch=6)
+
+    def styler_item(self, tint=RED_DYE):
+        img = tinted(self.tex(MOD + "item/styler_shell.png"), tint)
+        img.alpha_composite(self.tex(MOD + "item/styler_screen.png"))
+        return img
+
+    # -- MC font (font/ascii.png), one font pixel = 2 texels like GUI text at 2x
+    def font(self):
+        if self._font is None:
+            sheet = self.tex(MC + "font/ascii.png")
+            glyphs = {}
+            for code in range(32, 127):
+                gx, gy = (code % 16) * 8, (code // 16) * 8
+                g = sheet.crop((gx, gy, gx + 8, gy + 8))
+                a = np.asarray(g)[..., 3]
+                cols = np.where(a.max(axis=0) > 0)[0]
+                width = 3 if code == 32 else (cols.max() + 1 if len(cols) else 0)
+                glyphs[chr(code)] = (g.getchannel("A"), width)
+            self._font = glyphs
+        return self._font
+
+    def text_width(self, s, k=2):
+        return sum((self.font()[c][1] + 1) * k for c in s)
+
+    def text(self, img, x, y, s, color, k=2, shadow=True):
+        for dx, col in ([(k, tuple(int(c * 0.25) for c in color[:3]) + (255,))] if shadow else []) + [(0, color)]:
+            cx = x + dx
+            for c in s:
+                mask, w = self.font()[c]
+                big = mask.resize((8 * k, 8 * k), Image.NEAREST)
+                img.paste(Image.new("RGBA", big.size, col), (cx, y + dx), big)
+                cx += (w + 1) * k
 
 
-def ground(d, top=40, light=GRASS_LIGHT, mid=GRASS, dark=GRASS_DARK):
-    d.rectangle([0, top, W - 1, H - 1], fill=mid)
-    d.line([0, top, W - 1, top], fill=light)
-    for i in range(0, W, 7):
-        d.point((i + (i // 7) % 3, top + 4 + (i * 5) % 9), fill=dark)
-        d.point((i + 3, top + 2 + (i * 3) % 7), fill=light)
+# ------------------------------------------------------------------ drawing helpers (texel space)
+
+def canvas(color=NAVY):
+    return Image.new("RGBA", (W, H), color)
 
 
-def critter(d, cx, cy, body=rgb(0xF2C14E), shade=rgb(0xC9922E), facing=1):
-    """An original round critter with ear tufts: the stand-in Pokémon of every picture."""
-    d.ellipse([cx - 7, cy - 6, cx + 7, cy + 6], fill=OUTLINE)
-    d.ellipse([cx - 6, cy - 5, cx + 6, cy + 5], fill=body)
-    d.chord([cx - 6, cy - 5, cx + 6, cy + 5], 20, 160, fill=shade)
-    for ex in (-4, 3):
-        d.polygon([(cx + ex, cy - 4), (cx + ex + 1, cy - 9), (cx + ex + 3, cy - 4)], fill=OUTLINE)
-        d.point((cx + ex + 1, cy - 6), fill=body)
-    eye = cx + 2 * facing
-    d.point((eye, cy - 1), fill=OUTLINE)
-    d.point((eye + 3 * facing, cy - 1), fill=OUTLINE)
-    d.point((eye + facing, cy + 2), fill=RED_DARK)
-    d.line([cx - 4, cy + 6, cx - 2, cy + 6], fill=OUTLINE)
-    d.line([cx + 2, cy + 6, cx + 4, cy + 6], fill=OUTLINE)
+def paste(img, sprite, x, y, k=1):
+    """Pastes a sprite scaled by an integer k (nearest), top-left at (x, y)."""
+    if k != 1:
+        sprite = sprite.resize((sprite.width * k, sprite.height * k), Image.NEAREST)
+    img.alpha_composite(sprite, (int(x), int(y)))
 
 
-def big_critter(img, cx, cy, body=rgb(0xF2C14E), shade=rgb(0xC9922E), facing=1):
-    """The critter at double size, pasted centred on (cx, cy)."""
-    tile = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-    critter(ImageDraw.Draw(tile), 9, 10, body, shade, facing)
-    tile = tile.resize((36, 36), Image.NEAREST)
-    img.alpha_composite(tile, (cx - 18, cy - 20))
+def paste_c(img, sprite, cx, bottom, k=1):
+    """Pastes a sprite centred on cx with its bottom edge at `bottom`."""
+    w, h = sprite.width * k, sprite.height * k
+    paste(img, sprite, cx - w // 2, bottom - h, k)
 
 
-def styler(d, x, y, scale=1):
-    """The capture styler seen from the front: red shell, light blue screen."""
-    s = scale
-    d.rounded_rectangle([x, y, x + 13 * s, y + 21 * s], radius=2 * s, fill=OUTLINE)
-    d.rounded_rectangle([x + s, y + s, x + 12 * s, y + 20 * s], radius=2 * s, fill=RED)
-    d.line([x + s, y + 2 * s, x + s, y + 18 * s], fill=RED_LIGHT, width=s)
-    d.rectangle([x + 3 * s, y + 3 * s, x + 10 * s, y + 10 * s], fill=OUTLINE)
-    d.rectangle([x + 4 * s, y + 4 * s, x + 9 * s, y + 9 * s], fill=ACCENT)
-    d.point((x + 5 * s, y + 5 * s), fill=ACCENT_LIGHT)
-    d.ellipse([x + 5 * s, y + 13 * s, x + 8 * s, y + 16 * s], fill=GOLD)
-    d.line([x + 3 * s, y + 18 * s, x + 10 * s, y + 18 * s], fill=RED_DARK, width=s)
-
-
-def loop(d, cx, cy, rx, ry, color=ACCENT, gap=None, width=1):
-    points = []
-    for i in range(0, 361, 6):
-        if gap and gap[0] <= i <= gap[1]:
-            if len(points) > 1:
-                d.line(points, fill=color, width=width)
-            points = []
-            continue
-        a = math.radians(i)
-        points.append((cx + rx * math.cos(a), cy + ry * math.sin(a)))
-    if len(points) > 1:
-        d.line(points, fill=color, width=width)
-
-
-def sparkle(d, x, y, color=ACCENT_LIGHT, size=2):
-    d.line([x - size, y, x + size, y], fill=color)
-    d.line([x, y - size, x, y + size], fill=color)
-
-
-def heart(d, x, y, color=PINK):
-    d.point((x - 1, y - 1), fill=color)
-    d.point((x + 1, y - 1), fill=color)
-    d.line([x - 2, y, x + 2, y], fill=color)
-    d.line([x - 1, y + 1, x + 1, y + 1], fill=color)
-    d.point((x, y + 2), fill=color)
-
-
-def bar(d, x, y, w, segments, filled, color=ACCENT, empty=INSET):
-    seg = w // segments
-    for i in range(segments):
-        d.rectangle([x + i * seg, y, x + i * seg + seg - 2, y + 3], fill=color if i < filled else empty)
-
-
-def frame_border(img):
+def vgrad(img, top, bottom, c0, c1, steps=6):
+    """A banded vertical gradient, Minecraft-sky style."""
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W - 1, H - 1], outline=INSET)
-    return img
+    for i in range(steps):
+        y0 = top + (bottom - top) * i // steps
+        y1 = top + (bottom - top) * (i + 1) // steps
+        t = i / max(1, steps - 1)
+        d.rectangle([0, y0, W - 1, y1 - 1], fill=tuple(int(c0[j] + (c1[j] - c0[j]) * t) for j in range(4)))
+
+
+def tile(img, tex, x0, y0, x1, y1, k=1):
+    t = tex.resize((tex.width * k, tex.height * k), Image.NEAREST) if k != 1 else tex
+    for y in range(y0, y1, t.height):
+        for x in range(x0, x1, t.width):
+            part = t.crop((0, 0, min(t.width, x1 - x), min(t.height, y1 - y)))
+            img.alpha_composite(part, (x, y))
+
+
+def shadow(img, cx, cy, rx, ry):
+    """Minecraft's round entity shadow: a soft-edged dark disc, drawn in hard pixels."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(0, 0, 0, 90))
+    img.alpha_composite(layer)
+
+
+def outline_rect(d, box, color):
+    d.rectangle(box, outline=color)
+
+
+def slot(img, x, y, size=36):
+    """A Minecraft inventory slot at 2x (18x18 GUI pixels by default)."""
+    d = ImageDraw.Draw(img)
+    d.rectangle([x, y, x + size - 1, y + size - 1], fill=SLOT_FILL)
+    d.rectangle([x, y, x + size - 1, y + 1], fill=SLOT_DARK)
+    d.rectangle([x, y, x + 1, y + size - 1], fill=SLOT_DARK)
+    d.rectangle([x, y + size - 2, x + size - 1, y + size - 1], fill=SLOT_LIGHT)
+    d.rectangle([x + size - 2, y, x + size - 1, y + size - 1], fill=SLOT_LIGHT)
+
+
+def gui_panel(img, box):
+    """Minecraft's light grey window with its bevelled edge, at 2x."""
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0 + 2, y0, x1 - 2, y1], fill=BLACK)
+    d.rectangle([x0, y0 + 2, x1, y1 - 2], fill=BLACK)
+    d.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], fill=GUI_BG)
+    d.rectangle([x0 + 2, y0 + 2, x1 - 4, y0 + 3], fill=WHITE)
+    d.rectangle([x0 + 2, y0 + 2, x0 + 3, y1 - 4], fill=WHITE)
+    d.rectangle([x0 + 4, y1 - 3, x1 - 2, y1 - 2], fill=rgb(0x555555))
+    d.rectangle([x1 - 3, y0 + 4, x1 - 2, y1 - 2], fill=rgb(0x555555))
+
+
+def durability_bar(img, x, y, k, fraction):
+    """The item damage bar exactly as Minecraft draws it over an item (13x2 at item pixel (2, 13)), k texels/px."""
+    d = ImageDraw.Draw(img)
+    d.rectangle([x + 2 * k, y + 13 * k, x + 15 * k - 1, y + 15 * k - 1], fill=BLACK)
+    w = round(13 * fraction)
+    hue = fraction / 3.0
+    import colorsys
+    r, g, b = colorsys.hsv_to_rgb(hue, 1, 1)
+    d.rectangle([x + 2 * k, y + 13 * k, x + (2 + w) * k - 1, y + 14 * k - 1],
+                fill=(int(r * 255), int(g * 255), int(b * 255), 255))
+
+
+def loop(img, pts, color, closed=True):
+    """The capture line as the minigame draws it: a translucent glow in the styler's colour, then a white core."""
+    if closed:
+        pts = pts + [pts[0]]
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).line(pts, fill=color[:3] + (150,), width=6, joint="curve")
+    img.alpha_composite(layer)
+    d = ImageDraw.Draw(img)
+    d.line(pts, fill=color, width=4, joint="curve")
+    d.line(pts, fill=WHITE, width=2, joint="curve")
+
+
+def wobbly_ellipse(cx, cy, rx, ry, a0=0, a1=360, seed=0, wob=0.04):
+    r = random.Random(seed)
+    phase = r.uniform(0, 6)
+    out = []
+    for a in range(a0, a1 + 1, 6):
+        t = math.radians(a)
+        f = 1 + wob * math.sin(3 * t + phase)
+        out.append((cx + rx * f * math.cos(t), cy + ry * f * math.sin(t)))
+    return out
+
+
+def arena(art, img, theme="grass", darken=0):
+    """The capture arena's floor: the real arena terrain texture, tiled at 1 texel per texture pixel."""
+    ground = art.tex(MOD + f"gui/capture/terrain/{theme}.png")
+    if theme == "grass":
+        ground = tinted(ground, GRASS_TINT)  # ArenaTheme tints grass with the biome's grass colour
+    tile(img, ground, 0, 0, W, H)
+    if darken:
+        layer = Image.new("RGBA", img.size, (40, 0, 10, darken))
+        img.alpha_composite(layer)
+
+
+def world(art, img, ground_top=80, clouds=True):
+    """A side view of the world: Minecraft sky and a row of grass blocks (16 texels each) on dirt."""
+    vgrad(img, 0, ground_top, SKY, SKY_LOW)
+    if clouds:
+        d = ImageDraw.Draw(img)
+        for x, y, w in [(18, 10, 40), (40, 16, 24), (120, 8, 52), (150, 14, 20)]:
+            d.rectangle([x, y, x + w - 1, y + 5], fill=rgb(0xF4F7FF))
+    side = art.tex(MC + "block/grass_block_side.png")
+    overlay = tinted(art.tex(MC + "block/grass_block_side_overlay.png"), GRASS_TINT)
+    block = side.copy()
+    block.alpha_composite(overlay)
+    tile(img, block, 0, ground_top, W, ground_top + 16)
+    tile(img, art.tex(MC + "block/dirt.png"), 0, ground_top + 16, W, H)
+
+
+def sparkle(img, x, y, color=WHITE, s=2):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x - s * 2, y - s // 2, x + s * 2, y + s // 2 - (1 if s % 2 == 0 else 0)], fill=color)
+    d.rectangle([x - s // 2, y - s * 2, x + s // 2 - (1 if s % 2 == 0 else 0), y + s * 2], fill=color)
+
+
+def particle(art, name, frame=0):
+    return art.tex(MOD + f"particle/{name}_{frame}.png")
 
 
 # ------------------------------------------------------------------ pages
 
-def page_styler():
-    img, d = canvas()
-    styler(d, 12, 8, 2)
-    # Energy bar refilling.
-    d.text((48, 9), "ENERGY", fill=DIM)
-    d.rectangle([48, 20, 88, 27], fill=OUTLINE)
-    d.rectangle([49, 21, 76, 26], fill=GOLD)
-    d.line([49, 21, 76, 21], fill=FIRE_LIGHT)
-    for i, x in enumerate(range(52, 88, 6)):
-        if x > 76:
-            sparkle(d, x, 33 + (i % 2) * 3, ACCENT_LIGHT, 1)
-    d.text((70, 38), "+1", fill=ACCENT)
+def page_styler(art):
+    img = canvas()
+    gui_panel(img, (10, 14, 86, 98))
+    paste(img, art.styler_item(), 16, 24, 4)
+    durability_bar(img, 16, 24, 4, 0.55)
+    art.text(img, 98, 20, "Energy", WHITE)
+    slot(img, 98, 42)
+    paste(img, art.styler_item(), 100, 44, 2)
+    durability_bar(img, 100, 44, 2, 0.55)
+    art.text(img, 140, 54, ">", ACCENT_LIGHT)
+    slot(img, 152, 42)
+    paste(img, art.styler_item(), 154, 44, 2)
+    durability_bar(img, 154, 44, 2, 0.85)
+    paste(img, art.tex(MC + "item/clock_00.png"), 104, 84, 1)
+    art.text(img, 124, 86, "+1", GOLD)
+    paste(img, art.tex(MC + "item/redstone.png"), 150, 84, 1)
     return img
 
 
-def page_capturing():
-    img, d = canvas(rgb(0x6DB34F))
-    ground(d, 0)
-    loop(d, 48, 28, 32, 22, ACCENT_LIGHT, width=2)
-    loop(d, 48, 28, 26, 17, ACCENT, gap=(200, 260))
-    big_critter(img, 48, 30)
-    # A spark from the critter hitting the line.
-    d.line([62, 18, 70, 10], fill=FIRE_LIGHT)
-    d.line([70, 10, 68, 14], fill=FIRE_LIGHT)
-    sparkle(d, 73, 8, WHITE, 2)
-    # Stylus tip drawing the loop.
-    d.line([80, 30, 88, 40], fill=OUTLINE, width=2)
-    d.point((80, 30), fill=WHITE)
+def page_capturing(art):
+    img = canvas()
+    arena(art, img)
+    sub = art.substitute(3, yaw=20, pitch=30)
+    shadow(img, 96, 80, 26, 7)
+    paste_c(img, sub, 96, 84)
+    line = rgb(0xFF7A70)  # the red styler's line colour, brightened as the minigame does
+    loop(img, wobbly_ellipse(96, 58, 70, 44, seed=1), line)
+    loop(img, wobbly_ellipse(96, 58, 56, 34, 120, 400, seed=2), line, closed=False)
     return img
 
 
-def page_browser():
-    img, d = canvas()
-    colors = [rgb(0x78C850), None, rgb(0xF08030), None, rgb(0x6890F0), None, None, rgb(0xF8D030), None]
-    for i, c in enumerate(colors):
-        x, y = 6 + (i % 3) * 18, 6 + (i // 3) * 15
-        d.rectangle([x, y, x + 15, y + 12], fill=CELL_HI if c else INSET)
-        if c:
-            d.line([x, y, x, y + 12], fill=c)
-            d.line([x + 3, y + 8, x + 11, y + 8], fill=WHITE)
-        else:
-            d.text((x + 5, y + 1), "?", fill=DIM)
-    d.rectangle([5, 5, 22, 19], outline=ACCENT)
-    d.rectangle([62, 6, 90, 50], fill=INSET)
-    d.ellipse([66, 36, 86, 40], outline=CELL_HI)
-    big_critter(img, 76, 28, rgb(0x78C850), rgb(0x4E9A38))
-    d.line([66, 44, 86, 44], fill=WHITE)
+def page_browser(art):
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    known = {0, 2, 4, 7}
+    icon = art.substitute(1, yaw=20, pitch=10)
+    dark = art.substitute(1, yaw=20, pitch=10, silhouette=rgb(0x0F161E))
+    for i in range(9):
+        x, y = 8 + (i % 3) * 36, 8 + (i // 3) * 32
+        d.rectangle([x, y, x + 33, y + 29], fill=CELL if i in known else INSET)
+        paste_c(img, icon if i in known else dark, x + 17, y + 26)
+        if i not in known:
+            art.text(img, x + 25, y + 3, "?", DIM, shadow=False)
+    outline_rect(d, [7, 7, 42, 38], ACCENT)
+    outline_rect(d, [6, 6, 43, 39], ACCENT)
+    d.rectangle([118, 8, 184, 104], fill=INSET)
+    shadow(img, 151, 80, 22, 5)
+    paste_c(img, art.substitute(3, yaw=25, pitch=10), 151, 82)
+    d.rectangle([126, 90, 176, 91], fill=WHITE)
+    d.rectangle([126, 96, 160, 97], fill=DIM)
     return img
 
 
-def page_friends():
-    img, d = canvas(rgb(0x6DB34F))
-    ground(d, 0)
-    # Ranger: simple figure in red and navy.
-    d.rectangle([24, 18, 31, 25], fill=rgb(0xE8B48A))
-    d.rectangle([24, 16, 31, 18], fill=OUTLINE)
-    d.point((26, 21), fill=OUTLINE)
-    d.point((29, 21), fill=OUTLINE)
-    d.rectangle([23, 26, 32, 37], fill=RED)
-    d.rectangle([23, 26, 24, 37], fill=RED_DARK)
-    d.rectangle([24, 38, 27, 46], fill=NAVY)
-    d.rectangle([28, 38, 31, 46], fill=NAVY)
-    big_critter(img, 58, 36, facing=-1)
-    heart(d, 44, 16)
-    heart(d, 52, 10)
-    heart(d, 60, 20)
+def page_friends(art):
+    img = canvas()
+    world(art, img)
+    shadow(img, 54, 80, 16, 3)
+    paste_c(img, art.steve(2, yaw=-30), 54, 81)
+    paste(img, art.styler_item(), 30, 46, 1)
+    sub = art.substitute(2, yaw=-35, pitch=8)
+    shadow(img, 128, 80, 18, 3)
+    paste_c(img, sub, 128, 81)
+    heart = art.tex(MC + "particle/heart.png")
+    for x, y in [(90, 30), (106, 18), (124, 30)]:
+        paste(img, heart, x, y, 2)
     return img
 
 
-def page_assists():
-    img, d = canvas(rgb(0x6DB34F))
-    ground(d, 0)
-    loop(d, 66, 27, 26, 19, ACCENT_LIGHT, width=1)
-    big_critter(img, 68, 29, rgb(0x9C7AE8), rgb(0x6B4FB8), facing=-1)
-    critter(d, 14, 40, rgb(0xF08030), rgb(0xB85A1E))
-    # A fire wall burst from the helper.
-    for i, x in enumerate(range(26, 46, 4)):
-        h = 6 + (i % 2) * 4
-        d.polygon([(x, 44), (x + 2, 44 - h), (x + 4, 44)], fill=FIRE)
-        d.point((x + 2, 44 - h + 3), fill=FIRE_LIGHT)
-    sparkle(d, 40, 22, FIRE_LIGHT, 2)
+def page_assists(art):
+    img = canvas()
+    arena(art, img)
+    atlas = art.tex(MOD + "gui/capture/assists.png")
+    big = art.substitute(3, yaw=-25, pitch=28)
+    shadow(img, 138, 78, 24, 6)
+    paste_c(img, big, 138, 82)
+    loop(img, wobbly_ellipse(136, 54, 48, 38, seed=3), rgb(0xFF7A70))
+    friend = art.substitute(1, yaw=30, pitch=28)
+    shadow(img, 22, 92, 10, 3)
+    paste_c(img, friend, 22, 94)
+    for i, x in enumerate(range(40, 88, 14)):
+        crag = atlas.crop(((i % 4) * 16, 0, (i % 4) * 16 + 16, 16))
+        paste_c(img, crag, x + 8, 98 - (i % 2) * 4, 2)
     return img
 
 
-def page_bosses():
-    img, d = canvas(rgb(0x5E9E46))
-    ground(d, 0)
-    # A glowing crack erupting across the arena.
-    crack = [(4, 50), (16, 44), (24, 47), (36, 40), (44, 43)]
-    d.line(crack, fill=OUTLINE, width=3)
-    d.line(crack[:3], fill=FIRE, width=2)
-    d.line(crack[:2], fill=FIRE_LIGHT)
-    sparkle(d, 26, 44, FIRE_LIGHT, 2)
-    # An Alpha's red aura and the shield ring round a big critter.
-    for r, c in ((22, rgb(0x9E2A2F)), (19, RED), (17, rgb(0x5E9E46))):
-        d.ellipse([60 - r, 24 - r * 0.8, 60 + r, 24 + r * 0.8], outline=c)
-    big_critter(img, 60, 26, rgb(0x9C7AE8), rgb(0x6B4FB8), facing=-1)
-    # A small pixel alpha sign.
-    for y, row in enumerate([".##.#", "#..#.", "#..#.", ".##.#"]):
-        for x, c in enumerate(row):
-            if c == "#":
-                d.point((84 + x, 4 + y), fill=RED_LIGHT)
-    # Friendship gauge with two stage notches.
-    d.rectangle([8, 6, 41, 11], fill=OUTLINE)
-    bar(d, 9, 7, 33, 10, 5, GOLD)
-    for x in (19, 30):
-        d.line([x, 3, x, 14], fill=OUTLINE, width=2)
-        d.line([x, 4, x, 13], fill=GOLD if x < 25 else RED_LIGHT)
+def page_bosses(art):
+    img = canvas()
+    arena(art, img, darken=60)
+    d = ImageDraw.Draw(img)
+    # The alpha's red aura.
+    for r, c in ((46, rgb(0x8E2229)), (44, rgb(0xE03A30)), (42, rgb(0xFF7B63))):
+        d.ellipse([124 - r, 60 - r * 0.78, 124 + r, 60 + r * 0.78], outline=c, width=2)
+    sub = art.substitute(4, yaw=-25, pitch=24, alpha=True)
+    shadow(img, 124, 86, 30, 7)
+    paste_c(img, sub, 124, 90)
+    # Friendship gauge with two stage notches, as on the capture screen.
+    d.rectangle([12, 10, 82, 21], fill=BLACK)
+    d.rectangle([14, 12, 80, 19], fill=rgb(0x2A3344))
+    d.rectangle([14, 12, 46, 19], fill=GOLD)
+    d.rectangle([14, 12, 46, 13], fill=WHITE)
+    for x, c in ((34, GOLD), (56, rgb(0xFF6B5E))):
+        d.rectangle([x - 2, 6, x + 1, 25], fill=BLACK)
+        d.rectangle([x - 1, 7, x, 24], fill=c)
+    art.text(img, 12, 30, "Alpha", rgb(0xFF6B5E))
     return img
 
 
-def page_partner():
-    img, d = canvas()
-    big_critter(img, 24, 36)
-    # Partner star badge.
-    star = [(24 + 6 * math.cos(math.radians(a)) * (1 if k % 2 == 0 else 0.45),
-             12 + 6 * math.sin(math.radians(a)) * (1 if k % 2 == 0 else 0.45))
-            for k, a in enumerate(range(-90, 270, 36))]
-    d.polygon(star, fill=GOLD, outline=GOLD_DARK)
-    d.text((46, 10), "CHARGE", fill=DIM)
-    bar(d, 46, 22, 44, 10, 7, ACCENT)
-    loop(d, 68, 40, 10, 6, ACCENT_LIGHT)
-    d.text((63, 35), "x7", fill=ACCENT)
+def page_partner(art):
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    d.ellipse([18, 86, 78, 98], fill=CELL_HI)
+    paste_c(img, art.substitute(3, yaw=25, pitch=10), 48, 92)
+    star = []
+    for k in range(10):
+        a = math.radians(-90 + k * 36)
+        r = 11 if k % 2 == 0 else 5
+        star.append((48 + r * math.cos(a), 16 + r * math.sin(a)))
+    d.polygon(star, fill=GOLD, outline=rgb(0xC98A1E))
+    art.text(img, 98, 16, "Charge", WHITE)
+    for i in range(10):
+        x = 98 + i * 8
+        d.rectangle([x, 36, x + 5, 43], fill=ACCENT if i < 7 else CELL_HI)
+        if i < 7:
+            d.rectangle([x, 36, x + 5, 37], fill=ACCENT_LIGHT)
+    loop(img, wobbly_ellipse(136, 76, 26, 15, seed=4), ACCENT)
+    art.text(img, 128, 72, "x7", WHITE)
     return img
 
 
-def page_field_moves():
-    img, d = canvas(rgb(0x6DB34F))
-    ground(d, 0)
-    # Bush being cut.
-    d.ellipse([10, 18, 34, 42], fill=LEAF_DARK)
-    d.ellipse([12, 19, 32, 39], fill=LEAF)
-    d.line([8, 40, 36, 16], fill=WHITE, width=2)
-    d.line([12, 42, 38, 20], fill=ACCENT_LIGHT)
-    # Cracked rock.
-    d.polygon([(56, 42), (60, 24), (74, 20), (84, 30), (82, 42)], fill=STONE, outline=STONE_DARK)
-    d.line([61, 26, 72, 22], fill=STONE_LIGHT)
-    d.line([70, 22, 67, 30, 72, 34, 69, 42], fill=OUTLINE)
-    sparkle(d, 86, 18, WHITE, 2)
-    sparkle(d, 52, 20, WHITE, 1)
+def page_field_moves(art):
+    img = canvas()
+    world(art, img)
+    leaves = tinted(art.tex(MC + "block/oak_leaves.png"), FOLIAGE_TINT)
+    paste(img, leaves, 24, 48, 2)
+    grass = tinted(art.tex(MC + "block/tall_grass_top.png"), GRASS_TINT)
+    grass_b = tinted(art.tex(MC + "block/tall_grass_bottom.png"), GRASS_TINT)
+    paste(img, grass, 60, 16, 2)
+    paste(img, grass_b, 60, 48, 2)
+    for i, (x, y) in enumerate([(30, 40), (52, 30), (44, 58), (70, 44)]):
+        paste(img, particle(art, "cut", i % 4), x, y, 2)
+    stone = art.tex(MC + "block/cobblestone.png").copy()
+    stone.alpha_composite(art.tex(MC + "block/destroy_stage_6.png"))
+    paste(img, stone, 124, 48, 2)
+    for i, (x, y) in enumerate([(118, 38), (150, 34), (160, 56), (132, 30)]):
+        paste(img, particle(art, "rock_smash", i % 4), x, y, 2)
     return img
 
 
-def page_field_move_picker():
-    """The move picker: field move icons (from tools/field_move_art.py) in a ring around the crosshair."""
-    img, d = canvas(rgb(0x6DB34F))
-    d.rectangle([0, 0, W - 1, 30], fill=rgb(0x8FD3F5))
-    atlas = Image.open("src/main/resources/assets/cobblemonranger/textures/gui/field_moves.png").convert("RGBA")
-    order = ["headbutt", "burn", "surf", "cut", "flash", "freeze", "rock_smash", "decompose", "dig", "tailwind",
-             "telekinesis", "string_shot", "stone_edge", "spook", "outrage", "snatch", "magnet", "charm"]
-    cx, cy = W // 2, H // 2 + 1
+FIELD_MOVE_ORDER = ["headbutt", "burn", "surf", "cut", "flash", "freeze", "rock_smash", "decompose", "dig", "tailwind",
+                    "telekinesis", "string_shot", "stone_edge", "spook", "outrage", "snatch", "magnet", "charm"]
+
+
+def page_field_move_picker(art):
+    """The move picker exactly as the screen draws it: real icons in a ring round the crosshair."""
+    img = canvas()
+    world(art, img, ground_top=64)
+    layer = Image.new("RGBA", img.size, NAVY[:3] + (90,))
+    img.alpha_composite(layer)
+    atlas = art.tex(MOD + "gui/field_moves.png")
+    cx, cy = W // 2, H // 2 + 2
     shown = ["flash", "tailwind", "charm", "string_shot", "magnet", "spook"]
+    d = ImageDraw.Draw(img)
     for i, name in enumerate(shown):
         a = -math.pi / 2 + i * 2 * math.pi / len(shown)
-        x = int(round(cx + 30 * math.cos(a))) - 10
-        y = int(round(cy + 17 * math.sin(a))) - 10
-        k = order.index(name)
-        tile = atlas.crop(((k % 6) * 20, (k // 6) * 20, (k % 6) * 20 + 20, (k // 6) * 20 + 20))
+        x = round(cx + 60 * math.cos(a)) - 20
+        y = round(cy + 34 * math.sin(a)) - 20
+        k = FIELD_MOVE_ORDER.index(name)
+        icon = atlas.crop(((k % 6) * 20, (k // 6) * 20, (k % 6) * 20 + 20, (k // 6) * 20 + 20))
         if i == 0:
-            d.rectangle([x - 1, y - 1, x + 20, y + 20], outline=GOLD)
-        img.alpha_composite(tile, (x, y))
-    d.line([cx - 2, cy, cx + 2, cy], fill=WHITE)
-    d.line([cx, cy - 2, cx, cy + 2], fill=WHITE)
+            d.rectangle([x - 2, y - 2, x + 41, y + 41], outline=GOLD, width=2)
+        paste(img, icon, x, y, 2)
+    d.rectangle([cx - 5, cy - 1, cx + 4, cy], fill=WHITE)
+    d.rectangle([cx - 1, cy - 5, cx, cy + 4], fill=WHITE)
     return img
 
 
-def page_missions():
-    img, d = canvas()
-    # The HQ terminal.
-    d.rectangle([8, 16, 33, 45], fill=rgb(0xA2A9B8), outline=rgb(0x6F7789))
-    d.rectangle([8, 16, 33, 19], fill=RED)
-    d.rectangle([12, 23, 29, 36], fill=rgb(0x1E2F4A))
-    loop(d, 20, 29, 5, 4, ACCENT)
-    # Ranger villager with a mission bubble.
-    d.rectangle([52, 22, 61, 31], fill=rgb(0xBD8B72))
-    d.rectangle([55, 26, 56, 33], fill=rgb(0x9C6E58))
-    d.rectangle([50, 32, 63, 47], fill=RED)
-    d.rectangle([50, 32, 63, 34], fill=GOLD)
-    d.rounded_rectangle([66, 6, 88, 20], radius=3, fill=WHITE)
-    d.polygon([(68, 20), (72, 20), (64, 25)], fill=WHITE)
-    d.rectangle([76, 8, 77, 14], fill=RED)
-    d.rectangle([76, 16, 77, 17], fill=RED)
+def page_rescues(art):
+    img = canvas()
+    world(art, img, ground_top=84)
+    rubble = art.tex(MOD + "block/rescue_rubble.png")
+    for x, y in [(46, 52), (114, 52), (46, 20)]:
+        paste(img, rubble, x, y, 2)
+    beam = particle(art, "rescue_beam", 0)
+    for y in range(0, 60, 16):
+        paste(img, beam, 88, y, 2)
+    shadow(img, 96, 84, 14, 3)
+    paste_c(img, art.substitute(2, yaw=15, pitch=8), 96, 85)
+    for i, (x, y) in enumerate([(150, 30), (166, 46), (144, 52), (162, 22)]):
+        paste(img, particle(art, "rock_smash", i % 4), x, y, 2)
     return img
 
 
-def page_upgrades():
-    img, d = canvas()
-    styler(d, 8, 10, 2)
-    d.line([40, 30, 52, 30], fill=ACCENT, width=2)
-    d.polygon([(52, 26), (57, 30), (52, 34)], fill=ACCENT)
-    # Module chip.
-    d.rectangle([62, 20, 84, 40], fill=OUTLINE)
-    d.rectangle([63, 21, 83, 39], fill=ACCENT_DARK)
-    d.rectangle([67, 25, 79, 35], fill=ACCENT)
-    for k in range(4):
-        d.line([65 + k * 5, 17, 65 + k * 5, 19], fill=GOLD)
-        d.line([65 + k * 5, 41, 65 + k * 5, 43], fill=GOLD)
-    d.text((70, 25), "+", fill=WHITE)
+def page_missions(art):
+    img = canvas()
+    hq = block_cubes(art.tex(MOD + "block/ranger_hq_top.png"), art.tex(MOD + "block/ranger_hq_side.png"),
+                     art.tex(MOD + "block/ranger_hq_front.png"), art.tex(MOD + "block/ranger_hq_bottom.png"))
+    block = gui_block(hq, 3)
+    paste_c(img, block, 46, 96)
+    vil = art.villager(2.5, yaw=-20)
+    shadow(img, 124, 98, 16, 3)
+    paste_c(img, vil, 124, 100)
+    d = ImageDraw.Draw(img)
+    d.rectangle([146, 8, 182, 34], fill=BLACK)
+    d.rectangle([148, 6, 180, 36], fill=BLACK)
+    d.rectangle([148, 8, 180, 34], fill=WHITE)
+    d.polygon([(150, 34), (158, 34), (146, 44)], fill=WHITE)
+    art.text(img, 162, 13, "!", rgb(0xE03A30), shadow=False)
     return img
 
 
-def page_signs():
-    img, d = canvas(rgb(0x14203A))
-    for x, y in [(8, 6), (22, 14), (84, 8), (70, 46), (12, 44), (90, 30)]:
-        d.point((x, y), fill=DIM)
-    pts = [(20, 40), (34, 14), (48, 34), (62, 12), (76, 40)]
-    d.line(pts, fill=ACCENT_DARK, width=5)
-    d.line(pts, fill=ACCENT, width=3)
-    d.line(pts, fill=ACCENT_LIGHT, width=1)
-    for p in pts:
-        sparkle(d, p[0], p[1], WHITE, 2)
+def page_upgrades(art):
+    """The Ranger HQ terminal's upgrade: styler + module = upgraded styler."""
+    img = canvas()
+    gui_panel(img, (4, 26, 188, 86))
+    slot(img, 14, 36, 40)
+    paste(img, art.styler_item(), 18, 40, 2)
+    art.text(img, 60, 48, "+", rgb(0x404040), shadow=False)
+    slot(img, 72, 36, 40)
+    paste(img, art.tex(MOD + "item/styler_energy_module.png"), 76, 40, 2)
+    d = ImageDraw.Draw(img)
+    # Minecraft's crafting arrow.
+    d.rectangle([118, 52, 130, 59], fill=SLOT_FILL)
+    d.polygon([(130, 45), (139, 55), (130, 66)], fill=SLOT_FILL)
+    slot(img, 144, 36, 40)
+    paste(img, art.styler_item(), 148, 40, 2)
+    durability_bar(img, 148, 40, 2, 1.0)
+    sparkle(img, 176, 42, GOLD, 2)
+    art.text(img, 14, 94, "Upgrade", WHITE)
     return img
 
 
-def page_rescues():
-    """A critter trapped behind rubble (the picked texture from tools/rescue_art.py) under the alert beam."""
-    img, d = canvas(rgb(0x8FD3F5))
-    ground(d, 42)
-    rubble = Image.open("src/main/resources/assets/cobblemonranger/textures/block/rescue_rubble.png").convert("RGBA")
-    for x, y in [(23, 26), (57, 26), (23, 10), (57, 10)]:
-        if y == 10 and x == 57:
-            continue
-        img.alpha_composite(rubble, (x, y))
-    critter(d, 48, 34)
-    for i, y in enumerate(range(4, 22, 5)):
-        sparkle(d, 48 + (1 if i % 2 else -1), y, ACCENT_LIGHT if i % 2 else WHITE, 1 + (i % 2))
-    # Rock Smash breaking the rubble on the right.
-    d.line([76, 18, 86, 28], fill=WHITE, width=2)
-    d.line([86, 18, 76, 28], fill=WHITE, width=2)
-    sparkle(d, 81, 23, GOLD, 3)
+def page_signs(art):
+    img = canvas()
+    vgrad(img, 0, H, NIGHT, NIGHT_LOW, 5)
+    r = random.Random(10)
+    d = ImageDraw.Draw(img)
+    for _ in range(30):
+        x, y = r.randrange(2, W - 2), r.randrange(2, H - 2)
+        d.rectangle([x, y, x + 1, y + 1], fill=r.choice([WHITE, rgb(0xC8D8FF), rgb(0x8090C0)]))
+    # The sign pad as the Sign screen draws it.
+    x0, y0, x1, y1 = 44, 8, 148, 104
+    d.rectangle([x0 - 3, y0 - 3, x1 + 3, y1 + 3], fill=ACCENT)
+    d.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], fill=rgb(0x0B1F2A))
+    d.rectangle([x0, y0, x1, y1], fill=rgb(0x10263A))
+    pts = [(56, 88), (76, 24), (96, 72), (116, 24), (136, 88)]
+    d.line(pts, fill=rgb(0xC98A1E), width=6, joint="curve")
+    d.line(pts, fill=GOLD, width=4, joint="curve")
+    for x, y in pts:
+        sparkle(img, x, y, WHITE, 2)
     return img
 
 
@@ -362,15 +522,23 @@ PAGES = {
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jars", required=True, help="comma-separated: Minecraft client jar, Cobblemon jar")
+    ap.add_argument("cmd", nargs="?")
+    ap.add_argument("dir", nargs="?")
+    args = ap.parse_args()
+    art = Art(Assets(args.jars.split(",")))
     os.makedirs(OUT, exist_ok=True)
+    images = {}
     for name, draw in PAGES.items():
-        frame_border(draw()).save(os.path.join(OUT, name + ".png"))
-    sheet = Image.new("RGBA", (W * 2 * 5 + 40, H * 2 * 3 + 32), NAVY)
-    for i, name in enumerate(PAGES):
-        tile = Image.open(os.path.join(OUT, name + ".png")).resize((W * 2, H * 2), Image.NEAREST)
-        sheet.paste(tile, (8 + (i % 5) * (W * 2 + 8), 8 + (i // 5) * (H * 2 + 8)))
-    os.makedirs("build", exist_ok=True)
-    sheet.save("build/guide_art_sheet.png")
+        img = draw(art)
+        ImageDraw.Draw(img).rectangle([0, 0, W - 1, H - 1], outline=INSET)
+        img.save(os.path.join(OUT, name + ".png"))
+        images[name] = img
+    if args.cmd == "previews":
+        os.makedirs(args.dir, exist_ok=True)
+        for name, img in images.items():
+            img.resize((W * 2, H * 2), Image.NEAREST).save(os.path.join(args.dir, name + ".png"))
 
 
 if __name__ == "__main__":
