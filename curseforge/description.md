@@ -83,8 +83,6 @@ There's **one field move for every type**. A friend or your Partner of that type
 | Decompose | Poison | Turns dropped bones, flesh and plant scraps into bone meal |
 | Charm | Fairy | Calms angry mobs and makes farm animals fall in love |
 
-Field moves never teleport you or change the weather or time (that's what Ranger Signs are for), and block protection from claim mods is respected.
-
 ![The field move picker](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/06-field-move-picker.png)
 
 ![Cut felling a tree](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/07-field-move-cut.png)
