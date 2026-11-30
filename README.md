@@ -1,90 +1,191 @@
-# Cobblemon Ranger
+<p align="center"><img alt="Cobblemon Ranger" src="curseforge/art/banner.png"></p>
 
-A NeoForge 1.21.1 add-on for [Cobblemon](https://cobblemon.com) that brings the Capture Styler from
-*Pokémon Ranger: Guardian Signs* to Minecraft.
+<p align="center"><img alt="NeoForge 1.21.1" src="https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826"> <img alt="Cobblemon 1.8.4+" src="https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826"> <img alt="Client and server" src="https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826"> <a href="https://github.com/Zepto-Dev/Cobblemon-Ranger"><img alt="Source on GitHub" src="https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826"></a></p>
 
-## Features
+**Cobblemon Ranger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
 
-- **Capture Stylers** in all 16 dye colours. Craft one from a glass pane, two iron ingots, redstone and a dye
-  (pane on top, iron either side of the redstone, dye underneath). Combine a styler with a dye to recolour it
-  without losing upgrades.
-- **Capture minigame.** Right-click a wild Pokémon with a styler to open the capture screen. Hold left click and
-  draw loops around the Pokémon to fill its friendship gauge. If the Pokémon, or one of its attacks, touches the
-  line, the line breaks and your styler loses energy. Fill the gauge to complete the capture. Attacks depend on
-  the Pokémon's primary type (charges, projectile bursts, shockwaves, and eruptions), and rarer, higher-level
-  Pokémon are faster, attack more often and need more loops.
-- **Friend Pokémon.** A captured Pokémon joins your party as a temporary friend so it can battle with you. It
-  heads home (despawns) automatically once your next battle is over. You can release friends at any time by sneaking
-  and using the styler in the air, or with `/ranger release`. `/ranger friends` lists them.
-- **Poké Assists.** During a capture, every friend (and your Partner Pokémon) shows up in a bar under the arena.
-  Click one or press its number to call for help. Every type has its own effect:
-  Normal makes the line 50% longer; Fire traps the target in a ring of flames; Water lets you blow a bubble (hold
-  still to grow it, flick to launch it) that traps the target for longer the bigger it is; Grass grows a patch of tall
-  grass that slows it; Electric recharges the styler; Ice turns your strokes into ice walls for a few seconds and
-  freezes the target if you box it in; Ground turns your next loop into quicksand it can't leave; Rock turns your next
-  stroke into a boulder wall it can't cross; Flying blows attacks away and pins it in a whirlwind; Bug leaves a sticky
-  web; Psychic slows it and its attacks; Ghost sends it cowering in a corner; Dark makes its attacks miss; Poison
-  makes the gauge fill by itself; Fairy makes the next loops count double; Dragon gives a big chunk of friendship;
-  Steel makes the line unbreakable for a while; and Fighting blocks the next hit and stuns the target.
-  Assists that act on the target follow the type chart: super effective ones are 50% stronger, resisted ones weaker,
-  and one the target is immune to does nothing. Electric, Normal, Steel and Fairy help you, so they always work.
-  A friend heads home after assisting.
-- **Partner Pokémon.** Send out one of your own Pokémon and use the styler on it to make it your Partner Pokémon.
-  While it is in your party it follows you around (and is sent back out after battles and when you log in), helps
-  with field moves without leaving, and gains friendship from captures. Its own Poké Assist is 50% stronger than a
-  friend's, but first it has to be charged: every loop you draw around a wild Pokémon adds to its meter, carried over
-  between captures, and it is ready at 10. Using it empties the meter; picking a new partner starts from zero.
-  `/ranger partner` shows it and `/ranger partner clear` removes it.
-- **Field Moves.** Use the styler on an obstacle and a friend or your Partner Pokémon clears it: **Cut** fells a whole
-  tree or clears leaves, vines and cobwebs (Grass, Bug, Steel or Dark types); **Rock Smash** breaks a 3x3x3 chunk of
-  stone, cobblestone, sandstone or gravel (Fighting, Rock, Ground or Steel); **Soak** puts out fires and campfires
-  and cools lava into obsidian (Water or Ice); **Surf** on water lets you ride along the surface in the direction
-  you look for two minutes (Water). Pokémon that know the move itself can help too. A friend goes home afterwards;
-  the Partner Pokémon stays but costs a little styler energy and rests for a few seconds before its next field move
-  (`partnerFieldMoveCooldownSeconds` in the server config, default 4). Block protection from other mods is respected.
-- **Styler levels.** Captures and missions give the styler XP. Each level (up to Lv. 20) adds energy, line length
-  and loop power on top of the upgrade modules, and levelling up refills the styler. The styler level also caps the
-  level of Pokémon you can capture: up to Lv. 15 at styler Lv. 1, five more per styler level (Lv. 50 at styler
-  Lv. 8, no limit from styler Lv. 18). The tooltip shows the current cap; `captureLevelCapBase` and
-  `captureLevelCapPerLevel` in the server config change it (a base of 100 turns it off).
-- **Ranger HQ and missions.** Missions come from Rangers: villagers who work at a **Ranger HQ Terminal** (crafted
-  from three glass panes, four iron ingots, redstone and an emerald, or found in the Ranger HQ houses that spawn in
-  plains, desert, savanna, snowy and taiga villages, at most one per village). Use a styler on a Ranger to be offered a mission: capture
-  Pokémon (of a certain type), clear obstacles with field moves, use Poké Assists, battle alongside friends, or bring
-  supplies. Accept it from the chat, then report back to the same Ranger for emeralds, styler XP, Ranger points and
-  sometimes an upgrade module. After handing one in you wait a Minecraft day (20 minutes, `missionCooldownMinutes`
-  in the server config) before any Ranger offers you another.
-  Completed missions level the Ranger up (Novice to Master; 2, 4, 4 and 4 missions per level), and each level unlocks
-  harder missions with bigger rewards and new trades (redstone, a styler, then the upgrade modules). The mission
-  level is also capped by your rank: rank 1 gets Novice missions, rank 2 Apprentice, rank 4 Journeyman, rank 6
-  Expert and rank 8 Master. Ranger points raise your rank (1 to 10), shown at the top left while you hold a styler
-  along with your mission. `/ranger mission` and `/ranger rank` show your progress; `/ranger mission abandon` drops a
-  mission. For testing, operators (or single player with cheats) can set a rank with
-  `/ranger setrank <1-10> [players]`.
-- **Ranger Signs.** Press G (rebindable) with a styler in your inventory and draw a sign in one stroke to call a
-  legendary Pokémon. Signs unlock as your rank goes up and cost 10 styler energy: Celebi (circle, rank 1) makes
-  plants grow, Suicune (wave, rank 2) heals you and your party, Entei (triangle, rank 3) cooks and smelts dropped
-  items lying nearby (your inventory is left alone), Raikou (lightning bolt, rank 4) makes every wild Pokémon within
-  64 blocks glow for a minute and names any shinies, Latios (V, rank 5) flies you home, Groudon (M, rank 6) clears
-  the weather, Kyogre (spiral, rank 7) brings rain, Cresselia (crescent, rank 8) ends the night, Darkrai (star,
-  rank 9) brings the night, and Rayquaza (S drawn upwards, rank 10) launches you into the sky to glide down. Each has
-  its own cooldown. The weather and time signs (Groudon, Kyogre, Cresselia, Darkrai) wait an hour per player, and
-  once anyone uses one, nobody in the world can use any of them for 20 minutes (`worldSignPersonalCooldownMinutes`
-  and `worldSignSharedCooldownMinutes` in the server config). The legendary only appears for a few seconds and
-  can't be caught or battled.
-- **Styler energy** is the styler's durability. It recharges slowly while carried and can be topped up with
-  redstone at an anvil. Stylers never break; an empty one just can't start a capture. A Ranger HQ Terminal can
-  also charge it to full, once every 10 minutes per player (`hqChargeCooldownMinutes` in the server config).
-- **Upgrade modules** (Energy, Line Length, Loop Power) are rare finds in structure chests (dungeons, mineshafts,
-  temples, strongholds, ancient cities, shipwrecks, trial chambers and more; about a 6% chance per chest). The chest
-  in a village Ranger HQ always holds one or two. Install one at a **Ranger HQ
-  Terminal**: use the terminal, put the styler, the module and its material (a redstone block, string or amethyst
-  shard) in the three slots and press Install. Each stat goes up to Lv. 5. JEI and EMI explain this in their info
-  pages.
-- **Ranger HQ Terminal screen**: besides upgrades and charging, it shows your Ranger rank, your current mission,
-  who to report to and its reward, or how long until Rangers have a new mission for you.
+Befriend Alphas and legendaries in multi-stage boss captures, rescue Pokémon in trouble, take missions from village Rangers, and work your way from Rank 1 to Legendary Ranger.
+
+<p align="center"><img alt="" src="curseforge/art/divider.png"></p>
+
+<p align="center"><img alt="The Capture" src="curseforge/art/header-capture.png"></p>
+
+Right-click a wild Pokémon with a styler and the capture screen opens. Hold left click and draw loops around the Pokémon to fill its friendship gauge. If the Pokémon or one of its attacks touches your line, the line breaks and your styler loses energy.
+
+- Every type attacks its own way: charges, projectile bursts, shockwaves and eruptions.
+- The arena matches where the Pokémon stands: meadows, forests, beaches, snow, caves, the Nether and more.
+- Rarer, higher-level Pokémon move faster, attack more often and need more loops.
+- Original capture music and a victory jingle, in a note block style (can be turned off in the client config).
+
+<p align="center"><img alt="Capturing an Eevee" src="curseforge/screenshots/capture.gif"></p>
+
+<p align="center"><img alt="Boss Captures" src="curseforge/art/header-bosses.png"></p>
+
+Alpha Pokémon and legendaries don't give up easily. Their captures come in stages, **2 for an Alpha and 3 for a legendary**, marked by red notches on the gauge. Each time you pass a notch the Pokémon shields itself for a moment, then comes back faster and harder. You never fall back below a notch you've passed.
+
+- **Alphas** use their type's attacks, made stronger. Befriending one gives the reward a battle would, plus double styler XP.
+- **Legendaries** have signature attacks of their own: Groudon opens fissures, Kyogre sends a tidal wave with one gap to slip through, Lugia fires a beam, Darkrai darkens the arena, Mewtwo raises a barrier that breaks loops drawn too close, Latios and Latias circle with mist balls, and more. Watch for the warning before each one.
+- Boss attack sets are data-driven (`data/<namespace>/ranger_bosses/*.json`), so datapacks can add more.
+
+<p align="center"><img alt="A legendary boss capture" src="curseforge/screenshots/page/03-legendary-boss.png"></p>
+
+<p align="center"><img alt="Legendary signature attacks" src="curseforge/screenshots/page/04-legendary-attacks.png"></p>
+
+<p align="center"><img alt="An Alpha boss capture" src="curseforge/screenshots/page/05-alpha-boss.png"></p>
+
+<p align="center"><img alt="Poké Assists" src="curseforge/art/header-assists.png"></p>
+
+During a capture, your friends and Partner Pokémon appear in a bar under the arena. Click one, or press its number, to call for help. Every type has its own effect:
+
+| Type | Assist | Type | Assist |
+|---|---|---|---|
+| Normal | Line gets 50% longer | Flying | Blows attacks away, pins the target in a whirlwind |
+| Fire | Ring of flames traps the target | Bug | Sticky web holds the target |
+| Water | Blow a bubble, flick to launch it | Psychic | Slows the target and its attacks |
+| Grass | Tall grass slows the target | Ghost | Target cowers in a corner |
+| Electric | Recharges your styler | Dark | Target can't see your line |
+| Ice | Strokes become ice walls; box it in to freeze it | Poison | Gauge fills by itself |
+| Ground | Next loop becomes quicksand | Fairy | Next loops count double |
+| Rock | Next stroke becomes a boulder wall | Dragon | A big burst of friendship |
+| Fighting | Blocks the next hit and stuns the target | Steel | Line can't break for a while |
+
+Type matchups matter: super effective assists are stronger, resisted ones weaker, and immune targets ignore them.
+
+<p align="center"><img alt="A Charmander Poké Assist" src="curseforge/screenshots/page/02-poke-assist.png"></p>
+
+<p align="center"><img alt="Friends and Partner" src="curseforge/art/header-partner.png"></p>
+
+- **Friend Pokémon.** Every Pokémon you capture joins your party as a temporary friend. It battles with you, then heads home after your next battle or after it helps with an assist or field move. Friends can't be put in the PC or traded.
+- **Partner Pokémon.** Send out one of your own Pokémon and use the styler on it to make it your Partner. It follows you, helps with field moves without leaving, and has a Poké Assist 50% stronger than a friend's. You charge it by drawing 10 loops, carried over between captures.
+
+<p align="center"><img alt="Field Moves" src="curseforge/art/header-field_moves.png"></p>
+
+There's **one field move for every type**. A friend or your Partner of that type can do it, and so can any Pokémon that knows a matching move. Right-click a target with your styler, or **sneak and right-click** to open the move picker.
+
+| Move | Type | What it does |
+|---|---|---|
+| Cut | Grass | Cuts plants, vines and webs, or fells a whole tree |
+| Rock Smash | Fighting | Breaks cobblestone, stone and sandstone |
+| Surf | Water | Rides across water, or puts out fires |
+| Dig | Ground | Tunnels through dirt, sand and gravel, and unearths suspicious blocks |
+| Burn | Fire | Melts ice and snow, lights campfires and candles |
+| Freeze | Ice | An ice path across water, or cools lava |
+| Headbutt | Normal | Shakes a tree for sticks, saplings, fruit, and sometimes a Pokémon |
+| Stone Edge | Rock | Shapes stone like a stonecutter |
+| Outrage | Dragon | Breaks obsidian, deepslate and other hard rock |
+| Telekinesis | Psychic | Flips a lever, button, bell or door from afar |
+| Tailwind | Flying | Speed boost for 30 seconds |
+| Flash | Electric | Lights up the dark for 2 minutes |
+| String Shot | Bug | A silk bridge across a gap, or a ladder up a wall |
+| Spook | Ghost | Scares hostile mobs away |
+| Snatch | Dark | Takes the item a hostile mob is holding |
+| Magnet | Steel | Pulls dropped items and XP to you |
+| Decompose | Poison | Turns dropped bones, flesh and plant scraps into bone meal |
+| Charm | Fairy | Calms angry mobs and makes farm animals fall in love |
+
+<p align="center"><img alt="The field move picker" src="curseforge/screenshots/06-field-move-picker.png"></p>
+
+<p align="center"><img alt="Cut felling a tree" src="curseforge/screenshots/07-field-move-cut.png"></p>
+
+<p align="center"><img alt="Rescue Events" src="curseforge/art/header-rescues.png"></p>
+
+Every 45 to 75 minutes, a wild Pokémon near you gets into trouble. A chat message tells you where, and a column of sparkles only you can see marks the spot. Free it with the right field move before it escapes on its own:
+
+| Trap | Field move |
+|---|---|
+| Rubble | Rock Smash (Fighting) |
+| Vines | Cut (Grass) |
+| A ring of fire | Surf (Water) |
+| Ice | Burn (Fire) |
+| A sand mound | Dig (Ground) |
+| Hostile mobs | Spook (Ghost), or fight them off |
+
+The freed Pokémon joins you as a friend. Rescue missions from Rangers bring the next event within 5 minutes, and server owners can change the timing or turn rescues off.
+
+<p align="center"><img alt="A Pokémon trapped by fire" src="curseforge/screenshots/08-rescue-event.png"></p>
+
+<p align="center"><img alt="Ranger Browser" src="curseforge/art/header-browser.png"></p>
+
+Right-click the air with your styler to open the **Ranger Browser**. It lists every species you've befriended, with a gold α for the ones you befriended as Alphas. New species give styler XP, and milestones at 10, 25, 50 and 100 species give Ranger points.
+
+The **Guide** tab explains every feature with illustrated pages that unlock as you discover them.
+
+<p align="center"><img alt="The Ranger Browser" src="curseforge/screenshots/10-ranger-browser.png"></p>
+
+<p align="center"><img alt="The Ranger Guide" src="curseforge/screenshots/11-ranger-guide.png"></p>
+
+<p align="center"><img alt="Ranger HQ and Missions" src="curseforge/art/header-hq.png"></p>
+
+Look for a **Ranger HQ** house in plains, desert, savanna, snowy and taiga villages, or craft a Ranger HQ Terminal. Rangers are villagers who work there. Use your styler on one to be offered a mission: befriend certain Pokémon, use field moves or assists, rescue trapped Pokémon, battle with friends, or deliver supplies.
+
+- Missions pay emeralds, styler XP and Ranger points, and sometimes an upgrade module.
+- Ranger points raise your **rank from 1 to 10**, which unlocks harder missions and new Ranger Signs.
+- Rangers level up from Novice to Master as you complete their missions, unlocking new trades.
+- The **HQ Terminal** installs styler upgrades, recharges your styler and shows your current mission.
+
+<p align="center"><img alt="A mission offer" src="curseforge/screenshots/12-mission-offer.png"></p>
+
+<p align="center"><img alt="The Ranger HQ Terminal" src="curseforge/screenshots/13-hq-terminal.png"></p>
+
+<p align="center"><img alt="Ranger Signs" src="curseforge/art/header-signs.png"></p>
+
+Press **G** with a styler in your inventory and draw a sign in one stroke to call a legendary Pokémon for help. A new sign unlocks at every rank:
+
+| Sign | Shape | Rank | Effect |
+|---|---|---|---|
+| Celebi | Circle | 1 | Plants nearby grow |
+| Suicune | Wave | 2 | Heals you and your party |
+| Entei | Triangle | 3 | Cooks dropped items nearby |
+| Raikou | Lightning bolt | 4 | Wild Pokémon nearby glow, shinies are named |
+| Latios | V | 5 | Flies you home |
+| Groudon | M | 6 | Clears the weather |
+| Kyogre | Spiral | 7 | Brings rain |
+| Cresselia | Crescent | 8 | Ends the night |
+| Darkrai | Star | 9 | Brings the night |
+| Rayquaza | S, drawn upwards | 10 | Launches you into the sky |
+
+Weather and time signs have long cooldowns, per player and shared across the server, so nobody can keep flipping the weather.
+
+<p align="center"><img alt="Drawing the Darkrai Sign" src="curseforge/screenshots/14-ranger-sign.png"></p>
+
+<p align="center"><img alt="Stylers and Upgrades" src="curseforge/art/header-stylers.png"></p>
+
+- **16 colours.** Craft a styler from a glass pane, two iron ingots, redstone and a dye. Craft it with another dye to recolour it without losing upgrades.
+- **Energy** is the styler's durability. It refills by 1 every 8 seconds while you carry it, with redstone at an anvil, or at an HQ Terminal. Stylers never break.
+- **Styler levels.** Captures, missions and new Browser entries give XP. Each level up to Lv. 20 adds energy, line length and loop power, and raises the highest level of Pokémon you can capture (Lv. 15 at first, 5 more per level).
+- **Upgrade modules** (Energy, Line, Power) turn up in dungeon, temple, mineshaft and other structure chests, and every village HQ chest holds one or two. Install them at the HQ Terminal, up to Lv. 5 each. JEI and EMI show the recipes.
+
+<p align="center"><img alt="All 16 stylers and the upgrade modules" src="curseforge/screenshots/15-stylers.png"></p>
+
+<p align="center"><img alt="Compatibility" src="curseforge/art/header-compat.png"></p>
+
+| | |
+|---|---|
+| **Minecraft** | 1.21.1, NeoForge |
+| **Requires** | [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon) 1.8.4 or newer, [Kotlin for Forge](https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge) |
+| **Install on** | Client and server |
+| **Recipe viewers** | JEI and EMI show styler upgrade recipes and info pages (optional) |
+| **Config** | `cobblemonranger-server.toml`: recharge rate, capture level cap, mission and sign cooldowns, boss captures, rescue timing. `cobblemonranger-client.toml`: capture music and volume, Browser on right-click |
+| **Datapacks** | Legendary boss attacks (`ranger_bosses`) and rescue species (`ranger_rescues`) |
+| **Fabric** | Not supported |
+
+<p align="center"><img alt="FAQ and Credits" src="curseforge/art/header-faq.png"></p>
+
+**Do I keep the Pokémon I capture?** No. Captured Pokémon are friends who help for a while and then go home, like in *Pokémon Ranger*. Make one of your own Pokémon your Partner for a companion that stays.
+
+**Can I use this in a modpack?** Yes, go ahead.
+
+**Commands:** `/ranger friends`, `/ranger release`, `/ranger partner [clear]`, `/ranger mission [abandon]`, `/ranger rank`. Operators also get `/ranger setrank` and `/ranger rescue`.
+
+**Found a bug?** Report it on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger/issues).
+
+*Cobblemon Ranger is a fan-made add-on, not affiliated with Nintendo, Game Freak, Creatures, The Pokémon Company or the Cobblemon team. This mod was made with the help of AI. The code, textures and music were written or generated with AI assistance, then directed, play-tested and picked by the author. The textures are drawn and the music is composed by scripts, not copied from any Pokémon game. Source code on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger) under the MIT licence.*
 
 ## Building
 
-Requires Java 21. Run `./gradlew build`; the jar ends up in `build/libs`. `./gradlew runClient` starts a dev
-client with Cobblemon and Kotlin for Forge loaded.
+Requires Java 21. Run `./gradlew build`; the jar ends up in `build/libs`. `./gradlew runClient` starts a dev client
+with Cobblemon and Kotlin for Forge loaded (`-Pwith_jei` or `-Pwith_emi` adds a recipe viewer).
+
+Textures, structures and music are generated by the scripts in `tools/` (for example `python3 tools/item_textures.py`
+or `python3 tools/music.py`). The CurseForge page lives in `curseforge/`; edit `curseforge/description.md` and run
+`python3 tools/curseforge_html.py` to rebuild `description.html` and this README.
