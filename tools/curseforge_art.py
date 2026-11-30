@@ -224,7 +224,7 @@ def banner(font, bg, box=None, flip=False):
     # Title: two lines of Minecraft font at 4x, gold "RANGER" like the HUD's gold.
     k = 4
     tx, ty = sx1 + 16, sy1 + 30
-    font.draw(img, "COBBLEMON", tx, ty, WHITE, k=k)
+    font.draw(img, "COBBLE", tx, ty, WHITE, k=k)
     font.draw(img, "RANGER", tx, ty + 9 * k, GOLD, k=k + 2)
     sub_y = ty + 9 * k + 9 * (k + 2) + 6
     font.draw(img, "Befriend wild Pokémon", tx, sub_y, (220, 232, 245), k=1)

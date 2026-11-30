@@ -39,7 +39,7 @@ jobs:
           grep -q 'Done (' server.log || { tail -100 server.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
-          name: cobblemon-ranger-${{ strategy.job-index }}
+          name: cobbleranger-${{ strategy.job-index }}
           path: build/libs/*.jar
 
   binary-compat:

@@ -1,14 +1,14 @@
-![Cobblemon Ranger](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/banner.png)
+![CobbleRanger](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/banner.png)
 
-![NeoForge 1.21.1](https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826) ![Cobblemon 1.8.4+](https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826) ![Client and server](https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826) [![Source on GitHub](https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826)](https://github.com/Zepto-Dev/Cobblemon-Ranger)
+![NeoForge 1.21.1](https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826) ![Cobblemon 1.8.4+](https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826) ![Client and server](https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826) [![Source on GitHub](https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826)](https://github.com/Zepto-Dev/Cobble-Ranger)
 
-**Cobblemon Ranger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
+**CobbleRanger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
 
 Befriend Alphas and legendaries in multi-stage boss captures, rescue Pokémon in trouble, take missions from village Rangers, and work your way from Rank 1 to Legendary Ranger.
 
-![](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/divider.png)
+![](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/divider.png)
 
-![The Capture](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-capture.png)
+![The Capture](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-capture.png)
 
 Right-click a wild Pokémon with a styler and the capture screen opens. Hold left click and draw loops around the Pokémon to fill its friendship gauge. If the Pokémon or one of its attacks touches your line, the line breaks and your styler loses energy.
 
@@ -17,9 +17,9 @@ Right-click a wild Pokémon with a styler and the capture screen opens. Hold lef
 - Rarer, higher-level Pokémon move faster, attack more often and need more loops.
 - Original capture music and a victory jingle, in a note block style (can be turned off in the client config).
 
-![Capturing an Eevee](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/capture.gif)
+![Capturing an Eevee](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/capture.gif)
 
-![Boss Captures](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-bosses.png)
+![Boss Captures](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-bosses.png)
 
 Alpha Pokémon and legendaries don't give up easily. Their captures come in stages, **2 for an Alpha and 3 for a legendary**, marked by red notches on the gauge. Each time you pass a notch the Pokémon shields itself for a moment, then comes back faster and harder. You never fall back below a notch you've passed.
 
@@ -27,13 +27,13 @@ Alpha Pokémon and legendaries don't give up easily. Their captures come in stag
 - **Legendaries** have signature attacks of their own: Groudon opens fissures, Kyogre sends a tidal wave with one gap to slip through, Lugia fires a beam, Darkrai darkens the arena, Mewtwo raises a barrier that breaks loops drawn too close, Latios and Latias circle with mist balls, and more. Watch for the warning before each one.
 - Boss attack sets are data-driven (`data/<namespace>/ranger_bosses/*.json`), so datapacks can add more.
 
-![A legendary boss capture](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/page/03-legendary-boss.png)
+![A legendary boss capture](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/page/03-legendary-boss.png)
 
-![Legendary signature attacks](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/page/04-legendary-attacks.png)
+![Legendary signature attacks](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/page/04-legendary-attacks.png)
 
-![An Alpha boss capture](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/page/05-alpha-boss.png)
+![An Alpha boss capture](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/page/05-alpha-boss.png)
 
-![Poké Assists](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-assists.png)
+![Poké Assists](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-assists.png)
 
 During a capture, your friends and Partner Pokémon appear in a bar under the arena. Click one, or press its number, to call for help. Every type has its own effect:
 
@@ -51,14 +51,14 @@ During a capture, your friends and Partner Pokémon appear in a bar under the ar
 
 Type matchups matter: super effective assists are stronger, resisted ones weaker, and immune targets ignore them.
 
-![A Charmander Poké Assist](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/page/02-poke-assist.png)
+![A Charmander Poké Assist](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/page/02-poke-assist.png)
 
-![Friends and Partner](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-partner.png)
+![Friends and Partner](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-partner.png)
 
 - **Friend Pokémon.** Every Pokémon you capture joins your party as a temporary friend. It battles with you, then heads home after your next battle or after it helps with an assist or field move. Friends can't be put in the PC or traded.
 - **Partner Pokémon.** Send out one of your own Pokémon and use the styler on it to make it your Partner. It follows you, helps with field moves without leaving, and has a Poké Assist 50% stronger than a friend's. You charge it by drawing 10 loops, carried over between captures.
 
-![Field Moves](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-field_moves.png)
+![Field Moves](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-field_moves.png)
 
 There's **one field move for every type**. A friend or your Partner of that type can do it, and so can any Pokémon that knows a matching move. Right-click a target with your styler, or **sneak and right-click** to open the move picker.
 
@@ -83,11 +83,11 @@ There's **one field move for every type**. A friend or your Partner of that type
 | Decompose | Poison | Turns dropped bones, flesh and plant scraps into bone meal |
 | Charm | Fairy | Calms angry mobs and makes farm animals fall in love |
 
-![The field move picker](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/06-field-move-picker.png)
+![The field move picker](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/06-field-move-picker.png)
 
-![Cut felling a tree](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/07-field-move-cut.png)
+![Cut felling a tree](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/07-field-move-cut.png)
 
-![Rescue Events](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-rescues.png)
+![Rescue Events](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-rescues.png)
 
 Every 45 to 75 minutes, a wild Pokémon near you gets into trouble. A chat message tells you where, and a column of sparkles only you can see marks the spot. Free it with the right field move before it escapes on its own:
 
@@ -102,19 +102,19 @@ Every 45 to 75 minutes, a wild Pokémon near you gets into trouble. A chat messa
 
 The freed Pokémon joins you as a friend. Rescue missions from Rangers bring the next event within 5 minutes, and server owners can change the timing or turn rescues off.
 
-![A Pokémon trapped by fire](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/08-rescue-event.png)
+![A Pokémon trapped by fire](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/08-rescue-event.png)
 
-![Ranger Browser](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-browser.png)
+![Ranger Browser](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-browser.png)
 
 Right-click the air with your styler to open the **Ranger Browser**. It lists every species you've befriended, with a gold α for the ones you befriended as Alphas. New species give styler XP, and milestones at 10, 25, 50 and 100 species give Ranger points.
 
 The **Guide** tab explains every feature with illustrated pages that unlock as you discover them.
 
-![The Ranger Browser](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/10-ranger-browser.png)
+![The Ranger Browser](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/10-ranger-browser.png)
 
-![The Ranger Guide](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/11-ranger-guide.png)
+![The Ranger Guide](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/11-ranger-guide.png)
 
-![Ranger HQ and Missions](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-hq.png)
+![Ranger HQ and Missions](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-hq.png)
 
 Look for a **Ranger HQ** house in plains, desert, savanna, snowy and taiga villages, or craft a Ranger HQ Terminal. Rangers are villagers who work there. Use your styler on one to be offered a mission: befriend certain Pokémon, use field moves or assists, rescue trapped Pokémon, battle with friends, or deliver supplies.
 
@@ -123,11 +123,11 @@ Look for a **Ranger HQ** house in plains, desert, savanna, snowy and taiga villa
 - Rangers level up from Novice to Master as you complete their missions, unlocking new trades.
 - The **HQ Terminal** installs styler upgrades, recharges your styler and shows your current mission.
 
-![A mission offer](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/12-mission-offer.png)
+![A mission offer](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/12-mission-offer.png)
 
-![The Ranger HQ Terminal](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/13-hq-terminal.png)
+![The Ranger HQ Terminal](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/13-hq-terminal.png)
 
-![Ranger Signs](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-signs.png)
+![Ranger Signs](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-signs.png)
 
 Press **G** with a styler in your inventory and draw a sign in one stroke to call a legendary Pokémon for help. A new sign unlocks at every rank:
 
@@ -146,18 +146,18 @@ Press **G** with a styler in your inventory and draw a sign in one stroke to cal
 
 Weather and time signs have long cooldowns, per player and shared across the server, so nobody can keep flipping the weather.
 
-![Drawing the Darkrai Sign](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/14-ranger-sign.png)
+![Drawing the Darkrai Sign](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/14-ranger-sign.png)
 
-![Stylers and Upgrades](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-stylers.png)
+![Stylers and Upgrades](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-stylers.png)
 
 - **16 colours.** Craft a styler from a glass pane, two iron ingots, redstone and a dye. Craft it with another dye to recolour it without losing upgrades.
 - **Energy** is the styler's durability. It refills by 1 every 8 seconds while you carry it, with redstone at an anvil, or at an HQ Terminal. Stylers never break.
 - **Styler levels.** Captures, missions and new Browser entries give XP. Each level up to Lv. 20 adds energy, line length and loop power, and raises the highest level of Pokémon you can capture (Lv. 15 at first, 5 more per level).
 - **Upgrade modules** (Energy, Line, Power) turn up in dungeon, temple, mineshaft and other structure chests, and every village HQ chest holds one or two. Install them at the HQ Terminal, up to Lv. 5 each. JEI and EMI show the recipes.
 
-![All 16 stylers and the upgrade modules](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/15-stylers.png)
+![All 16 stylers and the upgrade modules](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/screenshots/15-stylers.png)
 
-![Compatibility](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-compat.png)
+![Compatibility](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-compat.png)
 
 | | |
 |---|---|
@@ -169,7 +169,7 @@ Weather and time signs have long cooldowns, per player and shared across the ser
 | **Datapacks** | Legendary boss attacks (`ranger_bosses`) and rescue species (`ranger_rescues`) |
 | **Fabric** | Not supported |
 
-![FAQ and Credits](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/header-faq.png)
+![FAQ and Credits](https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/art/header-faq.png)
 
 **Do I keep the Pokémon I capture?** No. Captured Pokémon are friends who help for a while and then go home, like in *Pokémon Ranger*. Make one of your own Pokémon your Partner for a companion that stays.
 
@@ -177,6 +177,6 @@ Weather and time signs have long cooldowns, per player and shared across the ser
 
 **Commands:** `/ranger friends`, `/ranger release`, `/ranger partner [clear]`, `/ranger mission [abandon]`, `/ranger rank`. Operators also get `/ranger setrank` and `/ranger rescue`.
 
-**Found a bug?** Report it on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger/issues).
+**Found a bug?** Report it on [GitHub](https://github.com/Zepto-Dev/Cobble-Ranger/issues).
 
-*Cobblemon Ranger is a fan-made add-on, not affiliated with Nintendo, Game Freak, Creatures, The Pokémon Company or the Cobblemon team. This mod was made with the help of AI. The code, textures and music were written or generated with AI assistance, then directed, play-tested and picked by the author. The textures are drawn and the music is composed by scripts, not copied from any Pokémon game. Source code on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger) under the MIT licence.*
+*Cobblemon Ranger is a fan-made add-on, not affiliated with Nintendo, Game Freak, Creatures, The Pokémon Company or the Cobblemon team. This mod was made with the help of AI. The code, textures and music were written or generated with AI assistance, then directed, play-tested and picked by the author. The textures are drawn and the music is composed by scripts, not copied from any Pokémon game. Source code on [GitHub](https://github.com/Zepto-Dev/Cobble-Ranger) under the MIT licence.*

@@ -1,8 +1,8 @@
-<p align="center"><img alt="Cobblemon Ranger" src="curseforge/art/banner.png"></p>
+<p align="center"><img alt="CobbleRanger" src="curseforge/art/banner.png"></p>
 
-<p align="center"><img alt="NeoForge 1.21.1" src="https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826"> <img alt="Cobblemon 1.8.4+" src="https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826"> <img alt="Client and server" src="https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826"> <a href="https://github.com/Zepto-Dev/Cobblemon-Ranger"><img alt="Source on GitHub" src="https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826"></a></p>
+<p align="center"><img alt="NeoForge 1.21.1" src="https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826"> <img alt="Cobblemon 1.8.4+" src="https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826"> <img alt="Client and server" src="https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826"> <a href="https://github.com/Zepto-Dev/Cobble-Ranger"><img alt="Source on GitHub" src="https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826"></a></p>
 
-**Cobblemon Ranger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
+**CobbleRanger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
 
 Befriend Alphas and legendaries in multi-stage boss captures, rescue Pokémon in trouble, take missions from village Rangers, and work your way from Rank 1 to Legendary Ranger.
 
@@ -177,9 +177,9 @@ Weather and time signs have long cooldowns, per player and shared across the ser
 
 **Commands:** `/ranger friends`, `/ranger release`, `/ranger partner [clear]`, `/ranger mission [abandon]`, `/ranger rank`. Operators also get `/ranger setrank` and `/ranger rescue`.
 
-**Found a bug?** Report it on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger/issues).
+**Found a bug?** Report it on [GitHub](https://github.com/Zepto-Dev/Cobble-Ranger/issues).
 
-*Cobblemon Ranger is a fan-made add-on, not affiliated with Nintendo, Game Freak, Creatures, The Pokémon Company or the Cobblemon team. This mod was made with the help of AI. The code, textures and music were written or generated with AI assistance, then directed, play-tested and picked by the author. The textures are drawn and the music is composed by scripts, not copied from any Pokémon game. Source code on [GitHub](https://github.com/Zepto-Dev/Cobblemon-Ranger) under the MIT licence.*
+*Cobblemon Ranger is a fan-made add-on, not affiliated with Nintendo, Game Freak, Creatures, The Pokémon Company or the Cobblemon team. This mod was made with the help of AI. The code, textures and music were written or generated with AI assistance, then directed, play-tested and picked by the author. The textures are drawn and the music is composed by scripts, not copied from any Pokémon game. Source code on [GitHub](https://github.com/Zepto-Dev/Cobble-Ranger) under the MIT licence.*
 
 ## Building
 

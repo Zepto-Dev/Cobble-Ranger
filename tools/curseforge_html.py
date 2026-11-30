@@ -13,7 +13,7 @@ import re
 
 import markdown
 
-RAW = "https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/"
+RAW = "https://raw.githubusercontent.com/Zepto-Dev/Cobble-Ranger/main/curseforge/"
 
 
 def build():

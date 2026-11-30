@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/Zepto-Dev/Cobblemon-Ranger/issues"
+issueTrackerURL="https://github.com/Zepto-Dev/Cobble-Ranger/issues"
 
 [[mods]]
 modId="${mod_id}"
