@@ -25,7 +25,6 @@ Alpha Pokémon and legendaries don't give up easily. Their captures come in stag
 
 - **Alphas** use their type's attacks, made stronger. Befriending one gives the reward a battle would, plus double styler XP.
 - **Legendaries** have signature attacks of their own: Groudon opens fissures, Kyogre sends a tidal wave with one gap to slip through, Lugia fires a beam, Darkrai darkens the arena, Mewtwo raises a barrier that breaks loops drawn too close, Latios and Latias circle with mist balls, and more. Watch for the warning before each one.
-- Legendary captures play their own theme, **"Ancient Guardian"**.
 - Boss attack sets are data-driven (`data/<namespace>/ranger_bosses/*.json`), so datapacks can add more.
 
 ![A legendary boss capture](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/screenshots/page/03-legendary-boss.png)
