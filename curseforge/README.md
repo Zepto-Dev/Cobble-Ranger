@@ -25,7 +25,7 @@ a row of badges, a short pitch, then one image header per feature with text, a t
 under it, ending with compatibility and an FAQ/credits block. The banner and headers are drawn in the capture
 screen's own look (the red styler bezel with its three status lights) using Minecraft's font:
 
-    python3 tools/curseforge_art.py --jar <minecraft 1.21.1 client jar> --bg <capture screenshot at GUI scale 2> --box 160,240 --flip
+    python3 tools/curseforge_art.py --jar <minecraft 1.21.1 client jar> --bg <capture screenshot at GUI scale 2> --box 165,192
     python3 tools/curseforge_html.py [--preview /tmp/preview.html]
 
 The client jar is only read for the font. ModDevGradle keeps one at
