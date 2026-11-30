@@ -1,8 +1,8 @@
-![Cobblemon Ranger](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/banner.png)
+![CobbleRanger](https://raw.githubusercontent.com/Zepto-Dev/Cobblemon-Ranger/main/curseforge/art/banner.png)
 
 ![NeoForge 1.21.1](https://img.shields.io/badge/NeoForge-1.21.1-d8402f?style=for-the-badge&labelColor=141826) ![Cobblemon 1.8.4+](https://img.shields.io/badge/Cobblemon-1.8.4%2B-3c8cdc?style=for-the-badge&labelColor=141826) ![Client and server](https://img.shields.io/badge/Side-Client%20%2B%20Server-5be07a?style=for-the-badge&labelColor=141826) [![Source on GitHub](https://img.shields.io/badge/Source-GitHub-f2c14e?style=for-the-badge&logo=github&labelColor=141826)](https://github.com/Zepto-Dev/Cobblemon-Ranger)
 
-**Cobblemon Ranger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
+**CobbleRanger** brings the Capture Styler from *Pokémon Ranger* to [Cobblemon](https://www.curseforge.com/minecraft/mc-mods/cobblemon). Instead of throwing a Poké Ball, you right-click a wild Pokémon and draw loops around it until it trusts you. Your new friend fights beside you, clears the way with field moves, and then heads back home.
 
 Befriend Alphas and legendaries in multi-stage boss captures, rescue Pokémon in trouble, take missions from village Rangers, and work your way from Rank 1 to Legendary Ranger.
 

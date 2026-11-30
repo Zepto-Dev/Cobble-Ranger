@@ -1,6 +1,6 @@
 # CurseForge page
 
-Everything needed for the Cobblemon Ranger project page on CurseForge (and Modrinth, which takes the same Markdown).
+Everything needed for the CobbleRanger project page on CurseForge (and Modrinth, which takes the same Markdown).
 
 | File | Where it goes |
 |---|---|
